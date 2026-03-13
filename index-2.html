@@ -1,0 +1,3600 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion Obligataire — Pommier 2025</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #0a0c10;
+  --surface: #111520;
+  --surface2: #161b26;
+  --border: #1e2535;
+  --border2: #2a3348;
+  --text: #e8eaf0;
+  --text2: #8892a4;
+  --text3: #5a6478;
+  --accent: #4f7cff;
+  --accent2: #7b5ea7;
+  --green: #2ecc8a;
+  --red: #ff5c7a;
+  --yellow: #f5c842;
+  --orange: #ff8c42;
+
+  /* Theme colors per chapter */
+  --c1: #4f7cff;   /* Souverain */
+  --c2: #2ecc8a;   /* Corporate IG */
+  --c3: #7b5ea7;   /* Financières */
+  --c4: #ff8c42;   /* High Yield */
+  --c5: #f5c842;   /* Dérivés */
+  --ca: #ff5c7a;   /* Annales */
+  --cp: #c084fc;   /* Projections */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.3rem;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.logo span { color: var(--accent); font-style: italic; }
+
+.header-right { display: flex; align-items: center; gap: 0.75rem; }
+
+.timer {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 0.35rem 0.75rem;
+  color: var(--accent);
+}
+
+.btn-summary {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  padding: 0.35rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  transition: all 0.2s;
+}
+.btn-summary:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── PROGRESS BAR ── */
+.progress-strip {
+  padding: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.progress-track {
+  flex: 1;
+  height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  min-width: 100px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.counter { font-size: 0.8rem; color: var(--text2); font-family: 'DM Mono', monospace; white-space: nowrap; }
+
+.score-pills { display: flex; gap: 0.4rem; }
+.pill {
+  display: flex; align-items: center; gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+}
+.pill-ok { background: rgba(46,204,138,0.12); color: var(--green); border: 1px solid rgba(46,204,138,0.25); }
+.pill-ko { background: rgba(255,92,122,0.12); color: var(--red); border: 1px solid rgba(255,92,122,0.25); }
+.pill-mid { background: rgba(245,200,66,0.12); color: var(--yellow); border: 1px solid rgba(245,200,66,0.25); }
+
+/* ── MAIN LAYOUT ── */
+main {
+  display: grid;
+  grid-template-columns: 250px 1fr 250px;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── SIDEBAR LEFT ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+
+.sidebar-title {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 0.75rem;
+  padding: 0 0.25rem;
+}
+
+.filter-group { margin-bottom: 1.25rem; }
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  margin-bottom: 0.2rem;
+}
+.filter-btn:hover { background: var(--surface2); color: var(--text); }
+.filter-btn.active { background: var(--surface2); color: var(--text); }
+
+.filter-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.filter-count {
+  margin-left: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text3);
+}
+
+.mode-btn {
+  display: flex; align-items: center; gap: 0.5rem;
+  width: 100%; padding: 0.45rem 0.6rem;
+  border-radius: 8px; background: transparent; border: none;
+  color: var(--text2); font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem; cursor: pointer; text-align: left;
+  transition: all 0.15s; margin-bottom: 0.2rem;
+}
+.mode-btn:hover { background: var(--surface2); color: var(--text); }
+.mode-btn.active { background: rgba(79,124,255,0.15); color: var(--accent); border: 1px solid rgba(79,124,255,0.2); }
+
+/* ── CARD AREA ── */
+.card-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.5rem 1rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 0;
+  position: relative;
+}
+
+/* Card flip */
+.card-wrapper {
+  width: 100%;
+  max-width: 700px;
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  min-height: 340px;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card.flipped { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute;
+  width: 100%;
+  min-height: 340px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-front {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+}
+.card-back {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  transform: rotateY(180deg);
+}
+
+/* Chapter color accent line */
+.card-face::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+  background: var(--chapter-color, var(--accent));
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.card-chapter {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--chapter-color, var(--accent));
+  font-weight: 600;
+}
+.card-type {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  margin-left: auto;
+}
+.card-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text3);
+}
+
+.card-question {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--text);
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.card-hint {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text3);
+}
+.card-hint kbd {
+  background: var(--border2);
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+}
+
+.card-answer {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--text);
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Answer formatting */
+.card-answer .formula {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.82rem;
+  background: rgba(79,124,255,0.08);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 0.6rem 0.75rem;
+  margin: 0.6rem 0;
+  color: #a8c4ff;
+}
+.card-answer .example {
+  display: block;
+  font-size: 0.82rem;
+  background: rgba(46,204,138,0.06);
+  border-left: 3px solid var(--green);
+  border-radius: 0 8px 8px 0;
+  padding: 0.6rem 0.75rem;
+  margin: 0.6rem 0;
+  color: #a8f0d0;
+}
+.card-answer .schema {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin: 0.6rem 0;
+  color: var(--text2);
+  white-space: pre;
+  line-height: 1.5;
+}
+.card-answer strong { color: #c8d8ff; }
+.card-answer em { color: var(--yellow); font-style: normal; font-weight: 500; }
+.card-answer .tag {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-family: 'DM Mono', monospace;
+  margin: 0.1rem;
+}
+.tag-ok { background: rgba(46,204,138,0.15); color: var(--green); }
+.tag-warn { background: rgba(245,200,66,0.15); color: var(--yellow); }
+.tag-bad { background: rgba(255,92,122,0.15); color: var(--red); }
+.card-answer table {
+  width: 100%; border-collapse: collapse; font-size: 0.78rem; margin: 0.6rem 0;
+}
+.card-answer th {
+  background: var(--bg); color: var(--text2);
+  padding: 0.4rem 0.6rem; text-align: left; font-weight: 500;
+  border: 1px solid var(--border2);
+}
+.card-answer td {
+  padding: 0.35rem 0.6rem; border: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* ── CONTROLS ── */
+.card-controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-nav {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-nav:hover { background: var(--surface2); color: var(--text); border-color: var(--accent); }
+
+.btn-rate {
+  padding: 0.5rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.btn-ok { background: rgba(46,204,138,0.12); border-color: rgba(46,204,138,0.3); color: var(--green); }
+.btn-ok:hover { background: rgba(46,204,138,0.22); }
+.btn-mid { background: rgba(245,200,66,0.12); border-color: rgba(245,200,66,0.3); color: var(--yellow); }
+.btn-mid:hover { background: rgba(245,200,66,0.22); }
+.btn-ko { background: rgba(255,92,122,0.12); border-color: rgba(255,92,122,0.3); color: var(--red); }
+.btn-ko:hover { background: rgba(255,92,122,0.22); }
+
+.shortcuts { font-size: 0.68rem; color: var(--text3); text-align: center; margin-top: 0.5rem; }
+
+/* ── TAB BUTTONS ── */
+.tab-btn {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  padding: 0.3rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+.tab-btn:hover { background: var(--surface2); color: var(--text); }
+.tab-btn.tab-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ── BOTTOM BAR (boutons notation) ── */
+.bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 0.55rem 1rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  z-index: 200;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.35);
+}
+.bottom-controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+body { padding-bottom: 80px; }
+
+/* ── PARTIELS PAGE ── */
+#partiels-page {
+  display: none;
+  overflow-y: auto;
+  padding: 2rem;
+  background: var(--bg);
+  flex: 1;
+  min-height: 0;
+}
+#partiels-page.visible { display: block; }
+.partiels-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.5rem;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+.year-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.year-btn {
+  padding: 0.35rem 0.95rem;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+.year-btn:hover { border-color: var(--accent); color: var(--text); }
+.year-btn.y-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.partiel-section { max-width: 860px; margin: 0 auto 2.5rem; }
+.partiel-year-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.05rem;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.4rem;
+  margin-bottom: 1rem;
+}
+.pq { background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; margin-bottom: 0.6rem; overflow: hidden; }
+.pq-head {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.8rem 1rem; cursor: pointer; transition: background 0.15s;
+}
+.pq-head:hover { background: var(--surface2); }
+.pq-num {
+  background: var(--accent); color: #fff; border-radius: 50%;
+  width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+}
+.pq-badge {
+  font-size: 0.68rem; padding: 0.1rem 0.45rem; border-radius: 10px; font-weight: 600; flex-shrink: 0;
+}
+.pq-badge.calc { background: rgba(168,196,255,0.18); color: #a8c4ff; border: 1px solid rgba(168,196,255,0.3); }
+.pq-badge.cours { background: rgba(168,230,200,0.18); color: #7ecfaa; border: 1px solid rgba(168,230,200,0.3); }
+.pq-badge.qcm { background: rgba(255,200,100,0.18); color: #ffc864; border: 1px solid rgba(255,200,100,0.3); }
+.pq-badge.vf { background: rgba(200,150,255,0.18); color: #c896ff; border: 1px solid rgba(200,150,255,0.3); }
+.pq-text { font-size: 0.86rem; color: var(--text); flex: 1; line-height: 1.4; }
+.pq-pts { font-size: 0.7rem; color: var(--text3); flex-shrink: 0; }
+.pq-arrow { color: var(--text3); font-size: 0.65rem; flex-shrink: 0; transition: transform 0.2s; }
+.pq-arrow.open { transform: rotate(90deg); }
+.pq-body {
+  display: none;
+  padding: 0.9rem 1rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+  font-size: 0.84rem;
+  line-height: 1.75;
+  color: var(--text);
+}
+.pq-body.open { display: block; }
+.pq-body .ans-label { font-weight: 700; color: var(--green); display: block; margin-bottom: 0.4rem; }
+.pq-body .formula-block {
+  background: rgba(100,180,255,0.07);
+  border-left: 3px solid var(--accent);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0 8px 8px 0;
+  margin: 0.6rem 0;
+  font-size: 0.82rem;
+}
+.pq-body table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+.pq-body th, .pq-body td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--border2); }
+.pq-body th { color: var(--accent); text-align: left; }
+.pq-body .katex-display { margin: 0.4rem 0; overflow-x: auto; }
+.shortcuts kbd { background: var(--border2); border-radius: 3px; padding: 0.1rem 0.3rem; font-family: 'DM Mono', monospace; font-size: 0.65rem; }
+
+/* ── STATS PANEL ── */
+.stats-panel {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 1rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+
+.stats-title {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 0.75rem;
+}
+
+.donut-container { display: flex; justify-content: center; margin: 0.75rem 0; }
+
+.stat-row {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.stat-label { color: var(--text2); flex: 1; }
+.stat-val { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--text); }
+
+.chapter-bar { margin-top: 1rem; }
+.ch-row { margin-bottom: 0.6rem; }
+.ch-label { font-size: 0.7rem; color: var(--text2); margin-bottom: 0.2rem; display: flex; justify-content: space-between; }
+.ch-track { height: 5px; background: var(--border2); border-radius: 3px; }
+.ch-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+
+/* Activity grid */
+.activity-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  margin-top: 0.75rem;
+}
+.ag-cell {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--border2);
+  transition: background 0.2s;
+}
+.ag-cell.ok { background: var(--green); opacity: 0.8; }
+.ag-cell.mid { background: var(--yellow); opacity: 0.7; }
+.ag-cell.ko { background: var(--red); opacity: 0.7; }
+
+/* ── SUMMARY OVERLAY ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.overlay.show { opacity: 1; pointer-events: all; }
+
+.summary-box {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 2rem;
+  max-width: 560px;
+  width: 90%;
+  text-align: center;
+}
+.summary-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.8rem;
+  margin-bottom: 0.25rem;
+}
+.summary-sub { color: var(--text2); font-size: 0.85rem; margin-bottom: 1.5rem; }
+
+.summary-stats {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1.5rem;
+}
+.ss-item { background: var(--surface2); border-radius: 12px; padding: 1rem; }
+.ss-num { font-family: 'DM Serif Display', serif; font-size: 2rem; margin-bottom: 0.2rem; }
+.ss-lbl { font-size: 0.72rem; color: var(--text2); }
+
+.summary-btns { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+.btn-restart {
+  background: rgba(79,124,255,0.15);
+  border: 1px solid rgba(79,124,255,0.3);
+  color: var(--accent);
+  padding: 0.6rem 1.5rem;
+  border-radius: 10px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+}
+.btn-restart:hover { background: rgba(79,124,255,0.25); }
+.btn-close-sum {
+  background: var(--surface2); border: 1px solid var(--border2); color: var(--text2);
+  padding: 0.6rem 1.5rem; border-radius: 10px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+}
+
+/* Responsive */
+@media (max-width: 1050px) {
+  main { grid-template-columns: 1fr; }
+  .sidebar, .stats-panel { display: none; }
+}
+@media (min-width: 1051px) and (max-width: 1300px) {
+  main { grid-template-columns: 220px 1fr 220px; }
+}
+</style>
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">Gestion <span>Obligataire</span></div>
+  <div class="header-right">
+    <button class="tab-btn tab-active" id="tab-fc" onclick="switchTab('fc')">📚 Flashcards</button>
+    <button class="tab-btn" id="tab-partiels" onclick="switchTab('partiels')">📝 Partiels</button>
+    <div class="timer" id="timer">00:00</div>
+    <button class="btn-summary" onclick="showSummary()">Résumé →</button>
+  </div>
+</header>
+
+<div class="progress-strip">
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <span class="counter" id="counterText">0 / 0</span>
+  <div class="score-pills">
+    <span class="pill pill-ok">✓ <span id="scoreOk">0</span></span>
+    <span class="pill pill-mid">∼ <span id="scoreMid">0</span></span>
+    <span class="pill pill-ko">✗ <span id="scoreKo">0</span></span>
+  </div>
+</div>
+
+<main>
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar">
+    <div class="filter-group">
+      <div class="sidebar-title">Chapitres</div>
+      <button class="filter-btn active" onclick="setFilter('all')" id="f-all">
+        <span class="filter-dot" style="background:#4f7cff"></span> Tout <span class="filter-count" id="fc-all">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('s1')" id="f-s1">
+        <span class="filter-dot" style="background:var(--c1)"></span> Ch.1 Souverain <span class="filter-count" id="fc-s1">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('s2')" id="f-s2">
+        <span class="filter-dot" style="background:var(--c2)"></span> Ch.2 Corp IG <span class="filter-count" id="fc-s2">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('s3')" id="f-s3">
+        <span class="filter-dot" style="background:var(--c3)"></span> Ch.3 Financières <span class="filter-count" id="fc-s3">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('s4')" id="f-s4">
+        <span class="filter-dot" style="background:var(--c4)"></span> Ch.4 High Yield <span class="filter-count" id="fc-s4">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('s5')" id="f-s5">
+        <span class="filter-dot" style="background:var(--c5)"></span> Ch.5 Dérivés <span class="filter-count" id="fc-s5">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('sa')" id="f-sa">
+        <span class="filter-dot" style="background:var(--ca)"></span> Annales <span class="filter-count" id="fc-sa">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('sp')" id="f-sp">
+        <span class="filter-dot" style="background:var(--cp)"></span> 🔮 Projections <span class="filter-count" id="fc-sp">0</span>
+      </button>
+    </div>
+    <div class="filter-group">
+      <div class="sidebar-title">Difficulté</div>
+      <button class="filter-btn" onclick="setFilter('calc')" id="f-calc">
+        <span class="filter-dot" style="background:#a8c4ff"></span> Calculs 🔢 <span class="filter-count" id="fc-calc">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('comp')" id="f-comp">
+        <span class="filter-dot" style="background:#c8f0d0"></span> Compréhension 💡 <span class="filter-count" id="fc-comp">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('schema')" id="f-schema">
+        <span class="filter-dot" style="background:#ffe0a8"></span> Schémas 📊 <span class="filter-count" id="fc-schema">0</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('review')" id="f-review">
+        <span class="filter-dot" style="background:var(--red)"></span> À revoir ✗ <span class="filter-count" id="fc-review">0</span>
+      </button>
+    </div>
+    <div class="filter-group">
+      <div class="sidebar-title">Mode</div>
+      <button class="mode-btn active" onclick="setMode('seq')" id="m-seq">▶ Séquentiel</button>
+      <button class="mode-btn" onclick="setMode('rand')" id="m-rand">🔀 Aléatoire</button>
+      <button class="mode-btn" onclick="setMode('review')" id="m-review">🔁 À revoir</button>
+    </div>
+  </div>
+
+  <!-- CARD AREA -->
+  <div class="card-area">
+    <div class="card-wrapper" onclick="flipCard()">
+      <div class="card" id="mainCard">
+        <div class="card-face card-front" id="cardFront">
+          <div class="card-meta">
+            <span class="card-chapter" id="cardChapter">—</span>
+            <span class="card-type" id="cardType">—</span>
+            <span class="card-num" id="cardNum">—</span>
+          </div>
+          <div class="card-question" id="cardQuestion">Chargement...</div>
+          <div class="card-hint">Cliquer ou appuyer sur <kbd>Espace</kbd> pour voir la réponse</div>
+        </div>
+        <div class="card-face card-back" id="cardBack">
+          <div class="card-meta">
+            <span class="card-chapter" id="cardChapterB">—</span>
+            <span class="card-type" id="cardTypeB">—</span>
+          </div>
+          <div class="card-answer" id="cardAnswer">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS PANEL -->
+  <div class="stats-panel">
+    <div class="stats-title">Progression</div>
+    <div class="donut-container">
+      <svg width="100" height="100" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#1e2535" stroke-width="14"/>
+        <circle id="donutOk" cx="50" cy="50" r="38" fill="none" stroke="#2ecc8a" stroke-width="14"
+          stroke-dasharray="0 239" stroke-dashoffset="60" stroke-linecap="round" style="transition:stroke-dasharray 0.5s"/>
+        <circle id="donutMid" cx="50" cy="50" r="38" fill="none" stroke="#f5c842" stroke-width="14"
+          stroke-dasharray="0 239" stroke-dashoffset="60" stroke-linecap="round" style="transition:all 0.5s"/>
+        <circle id="donutKo" cx="50" cy="50" r="38" fill="none" stroke="#ff5c7a" stroke-width="14"
+          stroke-dasharray="0 239" stroke-dashoffset="60" stroke-linecap="round" style="transition:all 0.5s"/>
+        <text x="50" y="46" text-anchor="middle" fill="#e8eaf0" font-size="14" font-family="DM Mono" id="donutPct">0%</text>
+        <text x="50" y="60" text-anchor="middle" fill="#5a6478" font-size="8" font-family="DM Sans">fait</text>
+      </svg>
+    </div>
+
+    <div class="stat-row"><span class="stat-label">Cartes vues</span><span class="stat-val" id="statSeen">0</span></div>
+    <div class="stat-row"><span class="stat-label">Maîtrisées</span><span class="stat-val" style="color:var(--green)" id="statOk">0</span></div>
+    <div class="stat-row"><span class="stat-label">Passables</span><span class="stat-val" style="color:var(--yellow)" id="statMid">0</span></div>
+    <div class="stat-row"><span class="stat-label">À revoir</span><span class="stat-val" style="color:var(--red)" id="statKo">0</span></div>
+    <div class="stat-row"><span class="stat-label">Restantes</span><span class="stat-val" id="statLeft">0</span></div>
+
+    <div class="chapter-bar" style="margin-top:1rem">
+      <div class="sidebar-title">Par chapitre</div>
+      <div id="chapterBars"></div>
+    </div>
+
+    <div style="margin-top:1rem">
+      <div class="sidebar-title">Activité</div>
+      <div class="activity-grid" id="activityGrid"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ── BARRE FIXE NOTATION ── -->
+<div class="bottom-bar" id="bottomBar">
+  <div class="bottom-controls" id="ratingControls" style="display:none">
+    <button class="btn-nav" onclick="prevCard()" title="←">←</button>
+    <button class="btn-rate btn-ko" onclick="rate('ko')">✗ À revoir <kbd>1</kbd></button>
+    <button class="btn-rate btn-mid" onclick="rate('mid')">∼ Passable <kbd>2</kbd></button>
+    <button class="btn-rate btn-ok" onclick="rate('ok')">✓ Maîtrisé <kbd>3</kbd></button>
+    <button class="btn-nav" onclick="nextCard()" title="→">→</button>
+  </div>
+  <div class="bottom-controls" id="flipControls">
+    <button class="btn-nav" onclick="prevCard()">←</button>
+    <button class="btn-nav" onclick="nextCard()">→</button>
+  </div>
+  <div class="shortcuts"><kbd>Espace</kbd> retourner &nbsp; <kbd>←</kbd><kbd>→</kbd> naviguer &nbsp; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> noter</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PAGE PARTIELS                                      -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="partiels-page">
+  <div style="max-width:860px;margin:0 auto">
+    <div class="partiels-title">📝 Annales — Gestion Obligataire Approfondie</div>
+    <div class="year-filters">
+      <button class="year-btn y-active" data-y="all" onclick="filterYear('all')">Tous</button>
+      <button class="year-btn" data-y="2015" onclick="filterYear('2015')">Partiel 2015</button>
+      <button class="year-btn" data-y="2019" onclick="filterYear('2019')">Partiel 2019-2020</button>
+      <button class="year-btn" data-y="2020" onclick="filterYear('2020')">Partiel 2020-2021</button>
+    </div>
+  </div>
+
+  <!-- ═══ PARTIEL 2015 ═══ -->
+  <div class="partiel-section" data-y="2015">
+    <div class="partiel-year-title">Partiel 2015 — Questions de cours</div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">a</span><span class="pq-badge cours">Cours</span><span class="pq-text">Quels sont les 3 principaux facteurs de performance d'un portefeuille obligataire ? Quels paramètres techniques impactent cette performance ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    <strong>3 facteurs de performance :</strong>
+    <ol><li><strong>Effet taux</strong> — variation parallèle de la courbe sans risque (capturé par la duration/sensibilité)</li>
+    <li><strong>Effet spread crédit</strong> — variation des spreads (capturé par la spread duration / DTS)</li>
+    <li><strong>Effet coupon / carry</strong> — portage du coupon + roll-down entre deux dates</li></ol>
+    <strong>Paramètres techniques :</strong> Duration modifiée, Convexité, YTM, DV01, Z-spread / ASW, Contribution taux.
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">b</span><span class="pq-badge cours">Cours</span><span class="pq-text">Quels sont les 2 principaux outils de couverture taux ? Lequel est le plus flexible et comment fonctionne-t-il ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    <strong>2 outils :</strong> Futures obligataires (Bund, BTP…) &amp; Swaps de taux (IRS).<br><br>
+    <strong>L'IRS est le plus flexible</strong> : durée, nominal et structure entièrement personnalisables, zéro cash initial (hors collatéral), couvre n'importe quelle maturité.<br><br>
+    <strong>Fonctionnement :</strong> échange flux fixe contre flux variable (Euribor). Le gérant long obligations <em>paie le fixe / reçoit le variable</em> → neutralise son exposition à la hausse des taux.
+    <div class="formula-block">$$\text{MTM swap} = \sum_{n=1}^{N} \frac{N \times (i + \Delta i_n)}{(1+i)^n} - \sum_{n=1}^{N} \frac{N \times i}{(1+i)^n}$$</div>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">c</span><span class="pq-badge cours">Cours</span><span class="pq-text">Quelle est la différence entre l'ASW-spread et le Z-spread ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    <table><tr><th>ASW Spread</th><th>Z-Spread</th></tr>
+    <tr><td>Spread vs courbe swap <em>au pair</em></td><td>Spread constant ajouté à toute la courbe zéro-coupon</td></tr>
+    <tr><td>Utilisé par traders / market makers</td><td>Utilisé pour valorisation théorique précise</td></tr>
+    <tr><td>Dépend du prix de marché</td><td>Indépendant du prix, plus rigoureux</td></tr></table>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">d</span><span class="pq-badge cours">Cours</span><span class="pq-text">Quel spread un trader (market maker) utilise-t-il pour valoriser une obligation ? Pourquoi ?</span><span class="pq-pts">1 pt</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse : ASW Spread</span>
+    <ul><li>Directement observable et tradable en temps réel (Bloomberg)</li>
+    <li>Reflète le coût de financement réel d'une position swappée</li>
+    <li>Permet de comparer des obligations de maturités différentes sur base homogène</li>
+    <li>Standard de marché sur le crédit IG EUR</li></ul>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">e</span><span class="pq-badge cours">Cours</span><span class="pq-text">Qu'est-ce qu'une stratégie Barbell sur la courbe des taux ?</span><span class="pq-pts">1 pt</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    Concentration aux <strong>deux extrémités de la courbe</strong> (court + long terme), en évitant le ventre (5-7 ans).<br><br>
+    Vs <strong>Bullet</strong> (même duration concentrée) : le Barbell est plus convexe → avantage si forte volatilité. Utilisé en anticipation d'aplatissement ou de forte volatilité.
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">f</span><span class="pq-badge cours">Cours</span><span class="pq-text">Scénario de pentification de la courbe des taux : quelle stratégie mettre en place ?</span><span class="pq-pts">1 pt</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse : Steepener duration-neutre</span>
+    <ul><li><strong>Long court terme</strong> (ex : Schatz 2Y) → profite de la baisse des taux courts</li>
+    <li><strong>Short long terme</strong> (ex : Bund 10Y) → profite de la hausse des taux longs</li></ul>
+    Position construite duration-neutre :
+    $$\text{Contribution}_{\text{court}} + \text{Contribution}_{\text{long}} = 0$$
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">g</span><span class="pq-badge cours">Cours</span><span class="pq-text">Qu'est-ce qu'une CoCo (AT1) ? Les 2 mécanismes déclencheurs du write-down ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    CoCo = obligation perpétuelle <strong>Additional Tier 1</strong>, subordonnée à tous les créanciers sauf actionnaires.<br><br>
+    <strong>2 déclencheurs :</strong>
+    <ol><li><strong>Seuil CET1</strong> : si ratio CET1 tombe sous $5.125\%$ → absorption des pertes (dépréciation ou conversion)</li>
+    <li><strong>PONV</strong> (Point of Non-Viability) : décision discrétionnaire du régulateur → pertes forcées</li></ol>
+    Le coupon est également <em>optionnel</em> (annulable sans défaut si MDA dépassé).
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">h</span><span class="pq-badge cours">Cours</span><span class="pq-text">Composantes du taux de rendement d'une obligation hybride corporate ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    $$y_{\text{hybride}} = \underbrace{r_f}_{\text{sans risque}} + \underbrace{s_{\text{senior}}}_{\text{spread crédit}} + \underbrace{s_{\text{sub}}}_{\text{prime subordination}} + \underbrace{s_{\text{perp}}}_{\text{prime perpétuité}} + \underbrace{s_{\text{report}}}_{\text{prime report coupon}}$$
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">i</span><span class="pq-badge cours">Cours</span><span class="pq-text">Une obligation CCC est-elle plus ou moins sensible aux taux souverains qu'une AA ?</span><span class="pq-pts">1 pt</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse : MOINS sensible</span>
+    <ul><li>Duration plus courte dans le HY (maturités courtes + coupons élevés)</li>
+    <li>Prix piloté par le <strong>risque de crédit</strong> (spread), pas les taux</li>
+    <li>En crise : taux baissent (fuite qualité) mais spreads HY s'écartent → effets compensateurs</li></ul>
+    </div></div>
+
+    <div class="partiel-year-title" style="margin-top:1.5rem">Partiel 2015 — Exercice</div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">Ex1</span><span class="pq-badge calc">Calcul</span><span class="pq-text">ABC (AA) rachetée par XYZ (BB). Stratégie sur l'obligation 5 ans de chacun ? Si raison sur ABC, gain à +200 bps. Duration = 3.2, position = 10M€.</span><span class="pq-pts">3 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Stratégie &amp; Calcul</span>
+    <strong>ABC (AA → sera dégradée)</strong> : VENDRE — spread va s'écarter → prix baisse<br>
+    <strong>XYZ (BB → sera upgradée)</strong> : ACHETER — spread va se resserrer → prix monte<br><br>
+    <strong>Gain sur ABC si spread s'écarte de 200 bps :</strong>
+    $$\Delta P = D \times \Delta s \times VM = 3.2 \times 2\% \times 10{,}000{,}000$$
+    $$\Delta P = \mathbf{+640{,}000} \textbf{ EUR}$$
+    </div></div>
+  </div>
+
+  <!-- ═══ PARTIEL 2019-2020 ═══ -->
+  <div class="partiel-section" data-y="2019">
+    <div class="partiel-year-title">Partiel 2019-2020</div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">1</span><span class="pq-badge cours">Cours</span><span class="pq-text">Définissez ce qu'est un FRN et quel est l'intérêt de ce type d'instrument ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    <strong>FRN (Floating Rate Note)</strong> = obligation à coupon variable. Le coupon se réinitialise périodiquement (mensuel / trimestriel / semestriel / annuel) selon un index de référence (Euribor 3M, swap, inflation, CMS 2-10…).<br><br>
+    <strong>Intérêt :</strong> sensibilité inversée → prix varie dans le même sens que les taux. Protection naturelle contre la hausse des taux. Surperforme les taux fixes en hausse, sous-performe en baisse.
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">2</span><span class="pq-badge calc">Calcul</span><span class="pq-text">BTPS 3 08/01/29 — coupon 3%, duration 8.36 ans. Variation du cours si taux +50 bps ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Calcul</span>
+    $$\frac{dP}{P} = -D \times \frac{dy}{1+y} = -8.36 \times \frac{0.50\%}{1+3\%} = -8.36 \times \frac{0.005}{1.03} \approx \mathbf{-4.058\%}$$
+    <div class="formula-block">Variation ≈ −4.06% &nbsp;|&nbsp; Limite : ne tient pas compte de la convexité</div>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">3</span><span class="pq-badge cours">Cours</span><span class="pq-text">Citez 4 moteurs de performance dans la gestion d'un portefeuille d'obligations souveraines.</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    <ol><li><strong>Effet taux</strong> — variation parallèle de la courbe (duration)</li>
+    <li><strong>Effet courbe</strong> — pente et courbure (steepening / flattening)</li>
+    <li><strong>Effet carry / coupon</strong> — portage + roll-down</li>
+    <li><strong>Effet spread souverain</strong> — variation BTP/Bund, OAT/Bund…</li></ol>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">4</span><span class="pq-badge qcm">QCM</span><span class="pq-text">S1 2019 : taux 10Y Bund −56 bps, taux 2Y Bund −15 bps. Quel mouvement de pente ? a) Bull Flattening b) Bear Flattening c) Bull Steepening d) Bear Steepening</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse : a) Bull Flattening</span>
+    Taux baissent → <strong>Bull</strong>. Le 10Y baisse plus que le 2Y → courbe s'<strong>aplatit</strong>.
+    $$\Delta\text{pente}_{10Y-2Y} = -56 - (-15) = -41 \text{ bps} \Rightarrow \text{aplatissement}$$
+    <div class="formula-block"><strong>Mémo :</strong> Bull = taux ↓ | Bear = taux ↑ | Flattening = courbe s'aplatit | Steepening = courbe se pentifie</div>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">5</span><span class="pq-badge cours">Cours</span><span class="pq-text">Différence entre marché primaire et secondaire ?</span><span class="pq-pts">0.5 pt</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    <strong>Primaire</strong> = émission de nouveaux titres — émetteur est le seul vendeur.<br>
+    <strong>Secondaire</strong> = échange de titres déjà émis — multitude de vendeurs (détenteurs d'obligations).
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">6</span><span class="pq-badge cours">Cours</span><span class="pq-text">Classez de la plus Senior à la plus Subordonnée : Tier 2, Senior Preferred, SNP/Tier 3, Tier 1.</span><span class="pq-pts">1.5 pt</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Classement (Senior → Subordonné)</span>
+    <ol><li>🟢 Senior Preferred</li><li>🟡 Senior Non Preferred / Tier 3</li><li>🟠 Tier 2</li><li>🔴 Tier 1 (AT1/CoCo)</li></ol>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">7</span><span class="pq-badge vf">V/F</span><span class="pq-text">Vrai ou Faux — 6 affirmations sur le marché High Yield.</span><span class="pq-pts">3 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Corrections</span>
+    <table><tr><th>Affirmation</th><th style="text-align:center">V/F</th><th>Explication</th></tr>
+    <tr><td>a. Corrélation HY aux taux &gt; IG</td><td style="text-align:center;color:var(--red)"><strong>F</strong></td><td>L'IG corrèle plus aux taux. HY = risque crédit dominant.</td></tr>
+    <tr><td>b. HY rating ≥ BBB−</td><td style="text-align:center;color:var(--red)"><strong>F</strong></td><td>HY = notation strictement &lt; BBB−</td></tr>
+    <tr><td>c. Actifs tangibles → recovery faible</td><td style="text-align:center;color:var(--red)"><strong>F</strong></td><td>Actifs tangibles → recovery ÉLEVÉE (saisissables)</td></tr>
+    <tr><td>d. Duration HY &lt; IG</td><td style="text-align:center;color:var(--green)"><strong>V</strong></td><td>Maturités courtes + coupons élevés</td></tr>
+    <tr><td>e. HY important dans les LBO</td><td style="text-align:center;color:var(--green)"><strong>V</strong></td><td>Finance l'essentiel des LBO / fusions</td></tr>
+    <tr><td>f. ICR augmente → dégradation</td><td style="text-align:center;color:var(--red)"><strong>F</strong></td><td>ICR = EBIT/charges fin. — augmente = amélioration</td></tr>
+    </table>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">8</span><span class="pq-badge calc">Calcul</span><span class="pq-text">Spread = 650 bps, Recovery = 32%. Probabilité de défaut implicite ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Calcul</span>
+    $$P_{\text{défaut}} = \frac{\text{Spread}}{1 - \text{Recovery}} = \frac{0.065}{1 - 0.32} = \frac{0.065}{0.68} \approx \mathbf{9.56\%}$$
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">9</span><span class="pq-badge cours">Cours</span><span class="pq-text">Spread oblig 5 ans = 100 bps, spread CDS 5 ans = 80 bps. Quelle stratégie ? Quels atouts ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Basis Trade — base négative</span>
+    $$\text{Base} = \text{Spread}_{CDS} - \text{Spread}_{oblig} = 80 - 100 = \mathbf{-20 \text{ bps}}$$
+    <strong>Stratégie :</strong> Achat obligation + Achat protection CDS.<br><br>
+    <strong>Atouts :</strong> carry net = +20 bps/an garanti, couverture totale du risque de défaut → carry trade quasi risk-free.
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">10</span><span class="pq-badge calc">Calcul</span><span class="pq-text">Portefeuille 100M€. Obligation corpo contribue +0.50 de duration. Bund : cotation 174%, duration 8.93, taille 100k€. Combien de contrats vendre ?</span><span class="pq-pts">3 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Calcul</span>
+    $$\frac{x \times 100{,}000 \times 174\% \times 8.93}{100{,}000{,}000} = -0.50$$
+    $$x = \frac{100{,}000{,}000 \times (-0.50)}{100{,}000 \times 1.74 \times 8.93} = \frac{-50{,}000{,}000}{1{,}553{,}820} \approx \mathbf{-32.2 \text{ contrats}}$$
+    <div class="formula-block">→ Vendre 32 contrats Bund Future</div>
+    </div></div>
+  </div>
+
+  <!-- ═══ PARTIEL 2020-2021 ═══ -->
+  <div class="partiel-section" data-y="2020">
+    <div class="partiel-year-title">Partiel 2020-2021</div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">1</span><span class="pq-badge cours">Cours</span><span class="pq-text">Définissez ce qu'est un FRN et quel est l'intérêt de ce type d'instrument ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    FRN = obligation à coupon variable (réinitialisation périodique selon Euribor, swap, inflation…). Intérêt : sensibilité inversée → protection contre hausse des taux. Surperforme les taux fixes en hausse.
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">2</span><span class="pq-badge calc">Calcul</span><span class="pq-text">FRTR 0 25/11/29 — zéro coupon, duration 8.82 ans. Variation du cours si taux +150 bps ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Calcul</span>
+    Zéro coupon → $y = 0\%$
+    $$\frac{dP}{P} = -D \times \frac{dy}{1+y} = -8.82 \times \frac{1.5\%}{1+0\%} = -8.82 \times 0.015 \approx \mathbf{-13.23\%}$$
+    <div class="formula-block">Variation ≈ −13.23% &nbsp;|&nbsp; Limite : convexité non prise en compte</div>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">3</span><span class="pq-badge cours">Cours</span><span class="pq-text">Citez 3 risk metrics à maîtriser dans la gestion d'un portefeuille crédit.</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    <ol><li><strong>Sensibilité / Duration taux</strong> (DV01)</li>
+    <li><strong>Yield to Maturity</strong> (YTM)</li>
+    <li><strong>Spread pondéré</strong> (Z-spread ou ASW moyen)</li></ol>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">4</span><span class="pq-badge qcm">QCM</span><span class="pq-text">S1 2019 : 10Y Bund −56 bps, 2Y Bund −15 bps. Quel mouvement ? a) Bull Flattening b) Bear Flattening c) Bull Steepening d) Bear Steepening</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse : a) Bull Flattening</span>
+    Taux baissent (Bull) + 10Y baisse plus que 2Y → aplatissement (Flattening).
+    $$\Delta\text{pente} = -56 - (-15) = -41 \text{ bps}$$
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">5</span><span class="pq-badge cours">Cours</span><span class="pq-text">Différence entre marché primaire et secondaire ?</span><span class="pq-pts">0.5 pt</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    <strong>Primaire</strong> = émission de nouveaux titres (émetteur = seul vendeur).<br>
+    <strong>Secondaire</strong> = échange de titres déjà émis (multitude de vendeurs).
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">6</span><span class="pq-badge cours">Cours</span><span class="pq-text">Classez de Senior à Subordonné : Tier 2, Senior Preferred, Tier 3, SNP, Tier 1, Covered.</span><span class="pq-pts">1.5 pt</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Classement</span>
+    <ol><li>🟢 Obligation Sécurisée (Covered Bond)</li><li>🟢 Senior Preferred</li><li>🟡 Senior Non Preferred / Tier 3</li><li>🟠 Tier 2</li><li>🔴 Tier 1 (AT1/CoCo)</li></ol>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">7</span><span class="pq-badge vf">V/F</span><span class="pq-text">Vrai ou Faux — 6 affirmations sur le marché High Yield.</span><span class="pq-pts">3 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Corrections</span>
+    <table><tr><th>Affirmation</th><th style="text-align:center">V/F</th><th>Explication</th></tr>
+    <tr><td>a. Corrélation HY aux taux &gt; IG</td><td style="text-align:center;color:var(--red)"><strong>F</strong></td><td>HY corrèle moins aux taux — piloté par le crédit</td></tr>
+    <tr><td>b. HY rating ≥ BBB−</td><td style="text-align:center;color:var(--red)"><strong>F</strong></td><td>Strictement inférieur à BBB−</td></tr>
+    <tr><td>c. Actifs tangibles → recovery faible</td><td style="text-align:center;color:var(--red)"><strong>F</strong></td><td>Actifs tangibles → recovery ÉLEVÉE</td></tr>
+    <tr><td>d. Duration HY &lt; IG</td><td style="text-align:center;color:var(--green)"><strong>V</strong></td><td>Maturités courtes + coupons élevés</td></tr>
+    <tr><td>e. HY important dans les LBO</td><td style="text-align:center;color:var(--green)"><strong>V</strong></td><td>Cœur du financement des LBO</td></tr>
+    <tr><td>f. ICR augmente → dégradation</td><td style="text-align:center;color:var(--red)"><strong>F</strong></td><td>ICR↑ = EBIT↑ ou charges fin↓ → amélioration</td></tr>
+    </table>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">8</span><span class="pq-badge calc">Calcul</span><span class="pq-text">Spread = 850 bps, Recovery = 38%. Probabilité de défaut implicite ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Calcul</span>
+    $$P_{\text{défaut}} = \frac{\text{Spread}}{1 - \text{Recovery}} = \frac{0.085}{1 - 0.38} = \frac{0.085}{0.62} \approx \mathbf{13.71\%}$$
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">9</span><span class="pq-badge cours">Cours</span><span class="pq-text">Spread oblig 5 ans = 100 bps, spread CDS 5 ans = 80 bps. Stratégie ? Atouts ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Basis Trade — base négative</span>
+    $$\text{Base} = 80 - 100 = -20 \text{ bps} \Rightarrow \text{arbitrage possible}$$
+    Achat obligation + Achat protection CDS → carry +20 bps/an sans risque de défaut.
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">10a</span><span class="pq-badge calc">Calcul</span><span class="pq-text">Ptf 220M€. Achat 3.6M nominal RENAULT 2025 à 99.40%, sensibilité 4.24 ans. Contribution à la duration du portefeuille ?</span><span class="pq-pts">1 pt</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Calcul</span>
+    $$\text{Contribution} = \frac{N_{\text{oblig}} \times P_{\%} \times D_{\text{oblig}}}{VM_{\text{ptf}}} = \frac{3{,}600{,}000 \times 99.40\% \times 4.24}{220{,}000{,}000} \approx \mathbf{0.069 \text{ an}}$$
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">10b</span><span class="pq-badge calc">Calcul</span><span class="pq-text">Couvrir via Bund Future : cotation 135.45%, duration 4.98, taille 100k€. Nombre de contrats ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Calcul</span>
+    $$\frac{x \times 100{,}000 \times 135.45\% \times 4.98}{220{,}000{,}000} = -0.069$$
+    $$x = \frac{220{,}000{,}000 \times (-0.069)}{100{,}000 \times 1.3545 \times 4.98} \approx \mathbf{-22.5 \text{ contrats}}$$
+    <div class="formula-block">→ Vendre 22 contrats Bund Future</div>
+    </div></div>
+
+    <div class="pq"><div class="pq-head" onclick="togglePQ(this)"><span class="pq-num">MREL</span><span class="pq-badge cours">Cours</span><span class="pq-text">Qu'est-ce que le MREL ? En quoi diffère-t-il du TLAC ?</span><span class="pq-pts">2 pts</span><span class="pq-arrow">▶</span></div>
+    <div class="pq-body"><span class="ans-label">✓ Réponse</span>
+    <table><tr><th>TLAC</th><th>MREL</th></tr>
+    <tr><td>FSB (mondial) — G-SIBs uniquement</td><td>UE (BRRD) — toutes banques européennes</td></tr>
+    <tr><td>$\geq 16\%$ des RWA (18% depuis 2022)</td><td>Variable selon banque, fixé par le régulateur</td></tr>
+    <tr><td>Standard minimum mondial uniforme</td><td>Adapté à chaque établissement (MREL ≥ TLAC pour G-SIBs EU)</td></tr>
+    </table>
+    </div></div>
+  </div>
+</div>
+
+<!-- SUMMARY OVERLAY -->
+<div class="overlay" id="summaryOverlay">
+  <div class="summary-box">
+    <div class="summary-title">Session terminée 🎯</div>
+    <div class="summary-sub" id="summaryTime">Temps : 00:00</div>
+    <div class="summary-stats">
+      <div class="ss-item"><div class="ss-num" style="color:var(--green)" id="sumOk">0</div><div class="ss-lbl">Maîtrisées</div></div>
+      <div class="ss-item"><div class="ss-num" style="color:var(--yellow)" id="sumMid">0</div><div class="ss-lbl">Passables</div></div>
+      <div class="ss-item"><div class="ss-num" style="color:var(--red)" id="sumKo">0</div><div class="ss-lbl">À revoir</div></div>
+    </div>
+    <div class="summary-btns">
+      <button class="btn-restart" onclick="restartSession()">🔁 Recommencer</button>
+      <button class="btn-restart" onclick="restartReview()" style="background:rgba(255,92,122,0.15);border-color:rgba(255,92,122,0.3);color:var(--red)">✗ Réviser erreurs</button>
+      <button class="btn-close-sum" onclick="closeSummary()">Continuer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// FLASHCARDS — COURS POMMIER 2025 (EXHAUSTIF)
+// ════════════════════════════════════════════════════
+
+const CARDS = [
+
+// ══════════════════════════════════════════
+// CHAPITRE 1 — MARCHÉ SOUVERAIN
+// ══════════════════════════════════════════
+
+{id:1, ch:'s1', type:'comp',
+ q:"Définition d'une obligation. En quoi diffère-t-elle d'une action ?",
+ a:`Une <strong>obligation</strong> est un titre de créance représentatif d'un emprunt : l'émetteur (emprunteur) s'engage à rembourser le <strong>principal</strong> et à verser des <strong>coupons</strong> périodiques à l'acheteur (prêteur).<br><br>
+<span class="schema">  ACTION          OBLIGATION
+  ─────────────   ──────────────────────
+  Titre de        Titre de créance
+  propriété       
+  Dividende       Coupon (fixe ou variable)
+  variable        
+  Pas de          Remboursement à l'échéance
+  remboursement   (valeur nominale)
+  Actionnaire     Créancier (rang prioritaire)
+  = propriétaire  en cas de liquidation</span>
+Les obligations sont une <em>alternative aux emprunts bancaires</em> pour les entreprises et permettent de titriserleur dette.`},
+
+{id:2, ch:'s1', type:'comp',
+ q:"Quels sont les éléments caractéristiques d'une émission obligataire ? (au moins 10)",
+ a:`<strong>Émetteur</strong> — entité qui emprunte (État, Orange, JPMorgan…)<br>
+<strong>Secteur</strong> — Government, Communication, Banks…<br>
+<strong>Pays de risque</strong> — siège social de l'émetteur<br>
+<strong>Devise d'émission</strong> — EUR, USD, GBP…<br>
+<strong>Séniorité</strong> — Senior Secured > Senior Unsecured > NPS > Sub > Covered<br>
+<strong>Date de maturité</strong> — remboursement du principal<br>
+<strong>Type de coupon</strong> — Fixe, FRN, Indexé inflation, CMS…<br>
+<strong>Taux de coupon</strong> — % du principal<br>
+<strong>Fréquence coupon</strong> — annuelle (€ zone) ou semestrielle (US/UK/JP)<br>
+<strong>Date de jouissance</strong> — début des coupons courus (~10j après émission)<br>
+<strong>Valeur de remboursement</strong> — quasi-toujours 100% du pair<br>
+<strong>Date de call</strong> — option de rachat anticipé par l'émetteur<br>
+<strong>Make Whole</strong> — clause de rachat en cas d'événement particulier`},
+
+{id:3, ch:'s1', type:'comp',
+ q:"Qu'est-ce qu'un FRN (Floating Rate Note) ? Donnez 4 exemples de références de coupon.",
+ a:`Un <strong>FRN (Floating Rate Note)</strong> est une obligation à taux variable dont le coupon se "reset" périodiquement (3M, 6M, 1Y) en fonction d'un taux de référence.<br><br>
+<strong>Exemples de coupons :</strong>
+<span class="schema">  Référence         Exemple
+  ───────────────   ──────────────────────
+  Euribor 3M        EUR3M + 250 bps
+  Inflation CPI     CPI + 120 bps
+  Swap 1Y           EUSA1 + 180 bps
+  Pente CMS 2-10    (CMS10Y – CMS2Y) + 60 bps</span>
+<strong>Intérêt du FRN :</strong> se couvrir contre une hausse des taux.<br>
+→ <em>Surperforme les taux fixes si les taux montent</em>, sous-performe si les taux baissent.`},
+
+{id:4, ch:'s1', type:'calc',
+ q:"Pricing d'une obligation : formule générale. Calculez le prix d'une obligation 5 ans, coupon 5%, valeur nominale 100, taux actuariel 6%.",
+ a:`<strong>Formule de pricing :</strong>
+<span class="formula">$$P = \\sum_{t=1}^{n} \\frac{C}{(1+r)^t} + \\frac{N}{(1+r)^n}$$</span>
+Avec C = coupon, r = taux actuariel, n = maturité, N = nominal.<br><br>
+<strong>Application numérique :</strong>
+<span class="example">C = 5, N = 100, r = 6%, n = 5 ans
+P = 5/1.06 + 5/1.06² + 5/1.06³ + 5/1.06⁴ + 105/1.06⁵
+P = 4.72 + 4.45 + 4.20 + 3.96 + 78.47
+P ≈ 95.79</span>
+<em>Le prix est inférieur au pair car le taux du marché (6%) > coupon (5%)</em><br>
+→ Relation inverse prix/taux : si r↑ alors P↓`},
+
+{id:5, ch:'s1', type:'calc',
+ q:"Duration de Macaulay : formule et interprétation. Quelle est la relation avec la sensibilité ?",
+ a:`<strong>Formule de Macaulay :</strong>
+<span class="formula">$$D = \\frac{\\sum_{t} t \\times \\frac{F_t}{(1+r)^t}}{P}$$</span>
+Avec Ti = temps jusqu'au flux i, Fi = flux i, r = taux actuariel.<br><br>
+La duration est la <strong>durée de vie moyenne pondérée des flux actualisés</strong>, exprimée en années.<br><br>
+<strong>Relation Duration / Sensibilité :</strong>
+<span class="formula">$$\\text{Sensibilité} = \\frac{D}{1 + r}$$</span>
+<span class="example">Ex : obligation duration 5 ans, r = 4%
+Sensibilité = 5 / 1.04 = 4.81
+→ Pour +100 bps de taux : ΔP/P ≈ -4.81%</span>
+<strong>Variation de prix :</strong>
+<span class="formula">$$\\Delta P \\approx -P \\times \\text{Sensibilité} \\times \\Delta r$$</span>
+<em>Une obligation de sensibilité 5 voit son prix baisser de 5% pour une hausse de taux de 100 bps.</em>`},
+
+{id:6, ch:'s1', type:'calc',
+ q:"Calcul de contribution à la duration d'un portefeuille. Exemple chiffré.",
+ a:`<strong>Formule :</strong>
+<span class="formula">$$\\text{Contribution}_i = \\frac{N_i \\times P_i\\% \\times D_i}{VM_{\\text{portefeuille}}}$$</span>
+<span class="example">Exemple : DAIGR 1½ 07/03/29
+• Nominal : 10 000 000 €
+• Prix : 107.02%
+• Duration : 8.73
+• VM portefeuille : 200 000 000 €
+
+Contribution = (10 000 000 × 107.02% × 8.73) / 200 000 000
+             = 9 342 546 / 200 000 000
+             ≈ 0.47</span>
+<em>Cette obligation contribue 0.47 à la duration totale du portefeuille.</em><br>
+Si le gérant vend des futures Bund pour annuler cette contribution → risque de taux isolé.`},
+
+{id:7, ch:'s1', type:'comp',
+ q:"Quels sont les 7 moteurs de performance d'un gérant obligataire ?",
+ a:`<span class="schema">  1. SENSIBILITÉ / DURATION
+     Modifier l'exposition taux du portefeuille
+     (hausse/baisse de taux anticipée)
+
+  2. ALLOCATION CLASSES D'ACTIFS
+     Souverains / IG / HY / Émergents / Inflation
+
+  3. COURBE
+     Stratégies flattening / steepening
+     (applatissement / pentification)
+
+  4. ALLOCATION GÉOGRAPHIQUE
+     Core vs Périphériques, spread OAT/Bund, BTP/Bund
+
+  5. ALLOCATION RATING
+     AAA→BBB vs BB→CCC : dosage actifs risqués
+
+  6. ALLOCATION SECTORIELLE
+     Industrials / Utilities / Financials / HY sectors
+
+  7. BOND PICKING
+     Sélection d'émetteurs et de souches spécifiques
+     (relative value, cheapness/richness)</span>`},
+
+{id:8, ch:'s1', type:'comp',
+ q:"Quels sont les 4 facteurs macro qui intéressent un gérant obligataire ?",
+ a:`<span class="schema">  1. POLITIQUES ÉCONOMIQUES (monétaire + fiscale)
+     • Décisions de taux des banques centrales
+     • QE / QT (Quantitative Easing/Tightening)
+     • Politiques budgétaires des États
+     Impact : direct sur taux souverains et spreads crédit
+
+  2. CROISSANCE
+     • PMI, ISM = indicateurs avancés
+     • PIB, emploi, salaires
+     Impact : taux d'intérêt suivent la croissance
+
+  3. INFLATION
+     • CPI, core inflation
+     • Banques centrales → hausse taux si inflation↑
+     Impact : taux nominaux = taux réels + BEI
+
+  4. CONTEXTE GLOBAL ("risk-off")
+     • Conflits géopolitiques (Ukraine)
+     • Crises politiques (Brexit, élections FR)
+     • Pandémies, guerres commerciales
+     Impact : "fly-to-quality" → taux souverains baissent</span>`},
+
+{id:9, ch:'s1', type:'comp',
+ q:"Quel est le rôle du Bund 10 ans en zone euro ? Expliquez les spreads OAT/Bund et BTP/Bund.",
+ a:`Le <strong>Bund 10 ans allemand</strong> est le <em>taux de référence (risk-free rate)</em> en zone euro.<br><br>
+Tous les spreads de crédit sont calculés par rapport au Bund de même maturité.<br><br>
+<span class="schema">  SPREAD OAT/Bund = Taux France 10Y – Taux Allemagne 10Y
+  → Mesure la prime de risque France vs Allemagne
+  → Ex: +65 bps = France paie 65 bps de plus que l'Allemagne
+
+  SPREAD BTP/Bund = Taux Italie 10Y – Taux Allemagne 10Y
+  → Mesure la prime de risque Italie vs Allemagne
+  → Très volatile : élections, crise souveraine → spread s'écarte
+  → Ex 2022 : +250 bps pendant la crise politique italienne</span>
+<strong>Pays Core</strong> (AAA-AA) : Allemagne, France, Pays-Bas, Belgique, Autriche<br>
+<strong>Pays PIIGS</strong> (BBB/BB) : Portugal, Irlande, Italie, Grèce, Espagne`},
+
+{id:10, ch:'s1', type:'schema',
+ q:"Stratégies de pente : qu'est-ce qu'un Flattening et un Steepening ? Quand sont-ils mis en place ?",
+ a:`<span class="schema">  COURBE DES TAUX NORMALE (pentue)
+  Taux
+  4% |                          ●  30Y
+  3% |                   ●  10Y
+  2% |           ●  5Y
+  1% | ●  2Y
+     └──────────────────────────→ Maturité
+
+  FLATTENING (aplatissement) : 2Y monte, 10Y stable
+  ou 2Y stable, 10Y baisse
+  → Écart 2Y-10Y se réduit
+  → Signe de resserrement monétaire (BCE monte ses taux)
+  → Stratégie : LONG 10Y + SHORT 2Y (duration-neutre)
+
+  STEEPENING (pentification) : 2Y baisse, 10Y stable
+  ou 2Y stable, 10Y monte
+  → Écart 2Y-10Y augmente
+  → Signe de relance ou fin de hausse des taux
+  → Stratégie : SHORT 10Y + LONG 2Y (duration-neutre)</span>
+Ces stratégies sont <em>duration-neutres</em> : on ne prend pas de risque directionnel de taux, uniquement du risque de pente.`},
+
+{id:11, ch:'s1', type:'comp',
+ q:"Bull/Bear Flattening/Steepening : les 4 scénarios de mouvement de courbe.",
+ a:`<span class="schema">  BULL FLATTENING    : Tous les taux baissent, MAIS les longs
+                       baissent PLUS que les courts
+                       → courbe s'aplatit en baissant
+                       (ex: récession + BCE accommodante)
+
+  BEAR FLATTENING    : Tous les taux montent, MAIS les courts
+                       montent PLUS que les longs
+                       → courbe s'aplatit en montant
+                       (ex: BCE resserre agressivement)
+
+  BULL STEEPENING    : Tous les taux baissent, MAIS les courts
+                       baissent PLUS que les longs
+                       → courbe se pentifie en baissant
+                       (ex: BCE coupe mais marché doute LT)
+
+  BEAR STEEPENING    : Tous les taux montent, MAIS les longs
+                       montent PLUS que les courts
+                       → courbe se pentifie en montant
+                       (ex: inflation LT, émissions souveraines ++)</span>`},
+
+{id:12, ch:'s1', type:'comp',
+ q:"Stratégie Breakeven Inflation (BEI) : décomposition du taux nominal et mise en œuvre.",
+ a:`<strong>Décomposition du taux nominal :</strong>
+<span class="formula">$$\\text{Taux Nominal} = \\text{Taux Réel} + \\text{BEI}$$</span>
+Le <strong>BEI</strong> = inflation anticipée par le marché intégrée dans le prix.<br><br>
+<strong>Obligation indexée inflation vs nominale :</strong><br>
+• Nominale : taux fixe, ne couvre PAS le risque d'inflation<br>
+• Linker : coupon réel × coefficient d'indexation CPI<br><br>
+<strong>Stratégie "achat de BEI"</strong> (capter hausse d'inflation anticipée) :<br>
+<span class="schema">  1. ACHETER obligation indexée inflation (ex: DBRi 2029)
+     → exposé = taux réel + BEI
+  2. SHORTER Future Bund 10Y
+     → annule exposition au taux réel
+  = Résultat : exposition PURE au BEI uniquement</span>
+<strong>Pour capter baisse des anticipations d'inflation :</strong><br>
+→ ZC Inflation Swap : payer inflation / recevoir taux fixe`},
+
+{id:13, ch:'s1', type:'calc',
+ q:"Carry et Roll-down : définitions et formule du roll-down. Exemple chiffré avec courbe US.",
+ a:`<strong>Carry</strong> = rendement actuariel de l'obligation (portage = coupon – coût de financement repo).<br><br>
+<strong>Roll-down</strong> = performance supplémentaire grâce au passage du temps sur une courbe pentue :<br>
+<span class="formula">$$\\text{Roll-down} \\approx (r_{N} - r_{N-1}) \\times D_{\\text{moy}}$$</span>
+<span class="example">Exemple cours Pommier :
+Courbe US : Taux 5Y = 2.17%, Taux 4Y = 1.27%
+Si dans 1 an la courbe ne bouge pas :
+→ L'obligation 5Y devient une obligation 4Y
+→ Son taux "roule" de 2.17% à 1.27%
+→ Roll-down = (2.17% - 1.27%) × Duration ≈ 90 bps de perf
+→ Performance totale sur 1 an = Carry + Roll-down = 2.17% dont 90 bps de roll-down</span>
+<em>Plus la courbe est pentue → plus le roll-down est important.</em>`},
+
+{id:14, ch:'s1', type:'comp',
+ q:"Parité des taux d'intérêt : pourquoi le pick-up de taux d'un pays étranger est-il souvent annulé ?",
+ a:`La <strong>parité des taux d'intérêt</strong> stipule que le différentiel de taux entre deux pays est compensé par la variation attendue du taux de change.<br><br>
+<span class="schema">  Exemple : Européen achetant une obligation US 2Y
+  
+  Taux US 2Y = 5%    vs    Taux EUR 2Y = 3%
+  Pick-up apparent = +200 bps
+  
+  MAIS pour couvrir le risque EURUSD :
+  → Achat d'un FX Forward EUR/USD à terme
+  → Coût de la couverture ≈ différentiel de taux = 200 bps
+  
+  Pick-up NET après couverture ≈ 0%</span>
+<strong>Exception :</strong> on peut tirer profit d'une courbe PLUS PENTUE dans une devise étrangère en couvrant le change sur une durée plus courte et en revendant avant terme → on prend uniquement le risque de duration en devise étrangère.`},
+
+{id:15, ch:'s1', type:'comp',
+ q:"Types de fonds obligataires : Souverains, Crédit, Aggregate, Absolute Return — différences clés.",
+ a:`<span class="schema">  TYPE           UNIVERS           BENCHMARK
+  ─────────────  ─────────────────  ──────────────────────
+  Souverains     Govies / public    Indices souverains
+  Crédit         Corp + Financières Indices crédit IG
+  Aggregate      Govies + Corp      Bloomberg Barclays Agg
+  
+  Absolute       Très large         AUCUN benchmark
+  Return         Long ET Short      Objectif : Eonia + x bps</span>
+Les fonds <strong>directionnels</strong> (Souverain/Crédit/Agg) visent à <em>surperformer un indice de référence</em>.<br><br>
+Les fonds <strong>Absolute Return</strong> visent une performance <em>dans tout contexte</em> (haussier OU baissier) grâce à des positions long/short.`},
+
+// ══════════════════════════════════════════
+// CHAPITRE 2 — CORPORATE IG
+// ══════════════════════════════════════════
+
+{id:16, ch:'s2', type:'comp',
+ q:"Quels sont les différents types de spreads de crédit ? ASW vs Z-spread vs OAS : définitions.",
+ a:`<strong>Spread brut (G-spread)</strong> = rendement obligation – rendement souverain même maturité<br><br>
+<strong>ASW (Asset Swap Spread)</strong> = spread par rapport au taux swap de même maturité. Mesure la valeur relative par rapport au marché des swaps.<br><br>
+<strong>Z-Spread</strong> = spread constant à ajouter à toute la courbe des taux zéro coupon pour que la valeur actuelle des flux = prix de marché. Plus précis que l'ASW car utilise toute la courbe ZC.<br><br>
+<strong>OAS (Option-Adjusted Spread)</strong> = Z-Spread ajusté de la valeur des options (call, put) contenues dans l'obligation. Permet de comparer des obligations callable avec des bullets.
+<span class="schema">  Richesse en précision : G-spread < ASW < Z-Spread < OAS
+  
+  Pour comparer 2 obligations d'un même émetteur :
+  → utiliser Z-Spread ou ASW (PAS le rendement brut)</span>`},
+
+{id:17, ch:'s2', type:'comp',
+ q:"Risk metrics d'un portefeuille crédit : listez les 6 indicateurs clés.",
+ a:`<span class="schema">  1. DURATION TAUX (IR Duration)
+     Sensibilité aux mouvements de taux souverains
+  
+  2. OAS DURATION (Duration crédit)
+     Sensibilité aux mouvements de spreads de crédit
+  
+  3. YTM (Yield To Maturity)
+     Rendement actuariel moyen du portefeuille
+  
+  4. SPREAD PONDÉRÉ
+     OAS moyen pondéré par la valeur de marché
+  
+  5. RATING MOYEN
+     Notation moyenne pondérée du portefeuille
+  
+  6. DTS (Delta Time Spread)
+     DTS = Z-Spread × OAS Duration
+     → Mesure le risque de spread global
+     → Plus le DTS est élevé, plus le portefeuille
+        est sensible aux écartements de spreads</span>`},
+
+{id:18, ch:'s2', type:'schema',
+ q:"Composition du marché Euro IG par secteur. Quelles sont les 3 grandes familles ?",
+ a:`<span class="schema">  EURO IG CREDIT — COMPOSITION PAR SECTEUR
+
+  ┌─────────────────────────────────────────┐
+  │  INDUSTRIALS    49%   Duration ~4.93Y   │
+  │  ├── Consumer Non-Cyclical  13.8%       │
+  │  ├── Consumer Cyclical       9.6%       │
+  │  ├── Communications          6.7%       │
+  │  ├── Capital Goods           5.9%       │
+  │  ├── Energy                  3.4%       │
+  │  ├── Transportation          3.6%       │
+  │  ├── Basic Industry          3.0%       │
+  │  └── Technology              3.0%       │
+  ├─────────────────────────────────────────┤
+  │  FINANCIALS     43%   Duration ~4.0Y    │
+  │  ├── Banking               31.3%        │
+  │  ├── Insurance               4.3%       │
+  │  └── REITs                   2.9%       │
+  ├─────────────────────────────────────────┤
+  │  UTILITIES       8%   Duration ~5.1Y    │
+  │  ├── Electric                5.0%       │
+  │  └── Natural Gas             2.3%       │
+  └─────────────────────────────────────────┘</span>
+Qualité moyenne du marché : A3/BAA1. YTM moyen : ~3%.`},
+
+{id:19, ch:'s2', type:'comp',
+ q:"Qu'est-ce que la relative value ? Quelles sont les 5 stratégies de relative value en crédit IG ?",
+ a:`La <strong>relative value</strong> = stratégies dont le rationnel repose sur la valeur relative entre une ou plusieurs obligations ou segments de marché (et non sur une vue directionnelle des taux).<br><br>
+<span class="schema">  1. STRATÉGIES DE COURBE
+     Arbitrage entre points d'une même courbe émetteur
+     → Trouver quelle maturité est la moins chère
+
+  2. STRATÉGIES D'EXTENSION
+     Allonger la duration en capturant un pick-up de spread
+     (ex: SNAM 2025 → 2026 : +25 bps yield, +4 bps Z-Spread)
+
+  3. SWITCHS INTRA-SECTORIELS
+     Substituer un émetteur par un autre du même secteur
+     (ex: Grand City → Aroundtown : +21 bps, même secteur BBB)
+
+  4. SWITCHS EXTRA-SECTORIELS
+     Changer de secteur tout en maintenant le rating
+     (ex: Vinci 2027 → Goldman 2026 : +45 bps, même rating A-)
+
+  5. BASIS TRADE (Base négative)
+     Achat obligation + achat CDS = carry couvert
+     si spread CDS < spread obligation</span>`},
+
+{id:20, ch:'s2', type:'calc',
+ q:"Exemple de switch arbitrage de courbe TEVA. Comment lit-on la 'cheapness' d'une obligation ?",
+ a:`<strong>Principe :</strong> Ne pas comparer les rendements bruts mais les <em>Z-Spreads</em> pour identifier la souche la moins chère.<br><br>
+<span class="schema">  TEVA Pharmaceuticals — 5 obligations en EUR
+  
+  Maturité   Rendement   Z-Spread   Commentaire
+  ─────────  ──────────  ─────────  ──────────────────
+  2024       X%          264 bps    ← MÊME Z-Spread
+  2026       X+?%        ?          
+  2027       X+?%        264 bps    ← MÊME Z-Spread
+  …
+
+  → La 2024 et la 2027 ont le MÊME Z-Spread
+  → La 2024 est MOINS RISQUÉE (–3 ans de risque crédit/taux)
+  → Le gérant n'est pas rémunéré pour les 3 ans de risque sup.
+  → CONCLUSION : Acheter la 2024, pas la 2027</span>
+<span class="example">Z-Spread 2024 = 264 bps
+Swap ZC 10Y = 72 bps
+→ Yield to maturity équivalent 10Y = 264 + 72 = 3.36%</span>`},
+
+{id:21, ch:'s2', type:'calc',
+ q:"Exemple de switch extension SNAM. Analysez le trade et ses avantages/risques.",
+ a:`<span class="schema">  SWITCH : Vendre SNAM 2025 → Acheter SNAM 2026
+
+  Indicateur       SNAM 2025   SNAM 2026   Δ
+  ──────────────   ─────────   ─────────   ──────────
+  Rendement        X%          X+0.25%     +25 bps ✓
+  Z-Spread         Y bps       Y+4 bps     +4 bps ✓
+  Duration         D           D+1.8       +1.8 ans !</span>
+<strong>Avantages :</strong>
+• Pick-up de +25 bps en yield
+• Pick-up de +4 bps en Z-Spread (valeur relative améliorée)
+• Gain en capital potentiel si le Z-Spread 2026 se resserre<br><br>
+<strong>Risque :</strong>
+• Duration augmente de 1.8 ans → plus sensible aux taux<br><br>
+<em>Condition : le gérant doit être prêt à allonger sa duration de 1.8 ans pour capter ce pick-up. Si les taux remontent fortement, le gain de spread peut être annulé.</em>`},
+
+{id:22, ch:'s2', type:'calc',
+ q:"Switch intra-sectoriel Aroundtown vs Grand City Properties. Analysez le trade.",
+ a:`<span class="schema">  SWITCH : Vendre GYCGR 2025 → Acheter ALATPF 2024
+  (Grand City → Aroundtown — deux foncières allemandes BBB)
+
+  Indicateur       GYCGR 2025  ALATPF 2024   Δ
+  ──────────────   ──────────  ───────────   ──────────
+  Rendement        1.04%       1.25%         +21 bps ✓
+  Z-Spread         Y bps       Y+30 bps      +30 bps ✓
+  Duration         D           D-1Y          –1 an ✓
+  Rating           BBB         BBB           = ✓</span>
+<strong>Avantages fondamentaux :</strong><br>
+Aroundtown offre une MEILLEURE diversification :
+<span class="schema">  Grand City : 100% résidentiel (baux 1 an) → risque concentré
+  Aroundtown : 37% bureaux (5-10 ans) + 16% commerces
+               + 5% entrepôts + 26% résidentiel + 16% hôtels
+               → baux plus longs = flux plus stables</span>
+<em>Ce switch améliore le rendement, la valeur relative ET la qualité fondamentale — en maintenant le rating et le secteur.</em>`},
+
+{id:23, ch:'s2', type:'calc',
+ q:"Switch extra-sectoriel Goldman Sachs vs Vinci. Analysez le rationnel.",
+ a:`<span class="schema">  SWITCH : Vendre VINCI 2027 → Acheter GOLDMAN SACHS 2026
+  (Utilities → Financières — même rating A-)
+
+  Indicateur       VINCI 2027   GS 2026     Δ
+  ──────────────   ──────────   ──────────  ──────────
+  Rendement        0.89%        1.35%       +45 bps ✓
+  Z-Spread         Z bps        Z+49 bps    +49 bps ✓
+  Duration         D            D-0.5Y      –6 mois ✓
+  Rating           A-           A-          = ✓</span>
+<strong>Rationnel sectoriel :</strong><br>
+Dans un contexte de hausse des taux anticipée :<br>
+• <em>Vinci (Utilities)</em> = valeur "taux" → surperforme en baisse de taux, souffre si les taux remontent<br>
+• <em>Goldman (Financières)</em> = bénéficie d'une remontée des taux → NIM (Net Interest Margin) s'améliore<br><br>
+→ Switch tactique : changer l'exposition sectorielle tout en maintenant le rating et en capturant un pick-up.`},
+
+{id:24, ch:'s2', type:'comp',
+ q:"Qu'est-ce que la 'base négative' en crédit ? Comment en profiter ?",
+ a:`<strong>Base</strong> = Spread obligation – Spread CDS (même émetteur, même maturité)<br><br>
+<span class="formula">$$\\text{Base} = \\text{Spread}_{CDS\\,5Y} - \\text{Spread}_{Oblig\\,5Y}$$</span>
+<span class="schema">  BASE NÉGATIVE : CDS spread < Spread obligation
+
+  Exemple :
+  Spread obligation 5Y = 150 bps
+  Spread CDS 5Y       = 120 bps
+  Base                = –30 bps</span>
+<strong>Opportunité d'arbitrage :</strong>
+<span class="schema">  ACTION : Acheter l'obligation + Acheter le CDS
+  
+  • Achat obligation → on reçoit 150 bps de spread
+  • Achat CDS → on paie 120 bps de prime
+  • Résultat : +30 bps de portage, risque de défaut = 0%
+  
+  C'est un CARRY TRADE parfaitement couvert en risque !</span>
+<em>Le gérant "ramasse" les 30 bps de base sans risque de défaut puisque le CDS compense toute perte en cas de défaut.</em>`},
+
+{id:25, ch:'s2', type:'comp',
+ q:"Chronologie d'une émission primaire : étapes clés. Exemple Vallourec.",
+ a:`<span class="schema">  CHRONOLOGIE D'UNE ÉMISSION PRIMAIRE
+
+  J-x  : ROADSHOW
+         Management rencontre les investisseurs
+         → Sonde l'intérêt pour le papier
+         → Définit maturité, taille, séniorité
+
+  J-1  : ANNONCE DU DEAL
+         • Émetteur : Vallourec SA
+         • Taille : 300M€ (estimation)
+         • Séniorité : Senior → B-
+         • Maturité : 5NC3 (5 ans, callable à 3 ans)
+         • Use of proceed : Refinancement
+
+  JOUR J : ÉMISSION
+         • Price Talk : ~6.875% (estimation initiale)
+         • Livre d'ordres → forte demande
+         • Taille → révisée à 400M€ (vs 300M€ initial)
+         • Coupon final → révisé à 6.625% (vs 6.875%)
+         ↑ La forte demande = taille ↑ et coupon ↓
+
+  IMPACT SUR LE SECONDAIRE :
+         • Annonce → repricing de la Vallourec 2024
+         • Le spread de la 2024 converge vers le price talk de la 2022</span>
+<span class="tag tag-ok">NIP = New Issue Premium</span> : prime payée sur le primaire vs secondaire pour assurer le succès.`},
+
+{id:26, ch:'s2', type:'calc',
+ q:"Switch primaire vs secondaire Vallourec. Analysez l'opportunité.",
+ a:`<span class="schema">  SWITCH : Acheter Vallourec 2022 callable 2020 (PRIMAIRE)
+          Vendre  Vallourec 2024 bullet (SECONDAIRE)
+
+  Indicateur           Vallourec 2022   Vallourec 2024
+  ────────────────     ──────────────   ──────────────
+  Rendement            6.625%           5.14%
+  Z-Spread             NIP elevée       Spread référence
+  Duration (maturité)  –2 ans           référence
+  Duration (call)      –4 ans           référence
+
+  Δ rendement = +148 bps
+  Δ Z-Spread  = +180 bps
+  Δ duration  = –2 ans (maturité) / –4 ans (call)</span>
+<strong>Rationnel :</strong> La NIP (New Issue Premium) de Vallourec est très généreuse → le primaire 2022 offre un rendement anormalement élevé vs le secondaire 2024.<br><br>
+<em>Le switch permet de capturer 148 bps de pick-up tout en réduisant le risque de taux et de crédit (duration plus courte).</em>`},
+
+{id:27, ch:'s2', type:'comp',
+ q:"Obligations hybrides corporate : définition, caractéristiques et traitement comptable.",
+ a:`Une <strong>hybride</strong> est une obligation :<br>
+• <em>Subordonnée</em> (rang juste en-dessous des fonds propres)<br>
+• <em>Perpétuelle</em> ou très longue maturité (avec dates de call)<br>
+• L'émetteur peut <em>suspendre le coupon</em> (coupon cumulatif)<br><br>
+<span class="schema">  STRUCTURE CAPITAL :
+  Equity (actions)
+  ──────────────── ← Hybrides ici (quasi-fonds propres)
+  Senior Secured
+  Senior Unsecured
+  ────────────────</span>
+<strong>Caractéristiques :</strong>
+• Notation : 2-3 crans <em>en-dessous</em> du senior de l'émetteur<br>
+• Reset/step-up incite l'émetteur à caller à la 1ère date<br>
+• Corrélation positive aux actions (risque actions implicite)<br><br>
+<strong>Traitement comptable IFRS :</strong><br>
+• Hybrides perpétuelles = <em>capital</em> (pas de dette)<br>
+• Agences de rating : 50% crédit en fonds propres<br>
+→ <em>Levier réduit sans dilution des actionnaires</em>`},
+
+{id:28, ch:'s2', type:'comp',
+ q:"Green Bonds et SDG Linked Bonds : définitions et différences.",
+ a:`<strong>Green Bond</strong> = obligation émise pour financer des projets à bénéfice environnemental.<br>
+Apparus en <em>2012</em>. Sous-catégories : Climate Bonds, Water Bonds, Social Bonds.<br><br>
+<strong>SDG Linked Bond (Enel)</strong> = Innovation : les indicateurs ne sont pas liés à l'utilisation des fonds mais à des <em>objectifs de développement durable</em> mesurables :<br>
+<span class="schema">  Exemple ENEL (premier SDG Linked Bond) :
+  • Objectif : augmenter capacité renouvelable (2021/2024/2027)
+  • Objectif : réduire intensité carbone d'ici 2030
+  • Audit : EY (tiers indépendant)
+  • Pénalité si objectif non atteint : coupon augmente de +25 bps</span>
+<span class="schema">  GREEN BOND       vs    SDG LINKED BOND
+  Use of proceed         Objectifs KPI (résultats)
+  Fonds fléchés          Pas de fléchage des fonds
+  Projet spécifique      Engagement global de l'émetteur</span>`},
+
+// ══════════════════════════════════════════
+// CHAPITRE 3 — OBLIGATIONS FINANCIÈRES
+// ══════════════════════════════════════════
+
+{id:29, ch:'s3', type:'comp',
+ q:"Business model bancaire : comment fonctionne une banque ? Pourquoi une courbe pentue est-elle favorable ?",
+ a:`<strong>Le bilan d'une banque (simplifié) :</strong>
+<span class="schema">  ACTIF                    PASSIF
+  ──────────────────────   ──────────────────────
+  Prêts (actif majeur)     Dépôts clients
+  Actifs réglementaires    Commercial Paper
+  Produits dérivés (net)   Obligations Senior
+  Autres actifs            Dettes subordonnées
+                           Equity (~5% du bilan)</span>
+<strong>Modèle de base :</strong><br>
+Une banque <em>emprunte à court terme</em> (marché interbancaire, dépôts) et <em>prête à long terme</em> (crédits immobiliers, entreprises).<br><br>
+→ NIM (Net Interest Margin) = Taux long – Taux court<br><br>
+<strong>Pourquoi une courbe pentue (steep) est favorable ?</strong><br>
+• Courbe pentue = écart important long-court<br>
+• Banque emprunte à 1% (court) et prête à 3% (long)<br>
+• NIM = 2% → marges élevées<br>
+• Courbe plate/inversée = NIM comprimée → profitabilité réduite`},
+
+{id:30, ch:'s3', type:'comp',
+ q:"Instruments de refinancement BCE : MRO, LTRO, TLTRO, PELTRO, Tiering.",
+ a:`<span class="schema">  INSTRUMENT        DURÉE      OBJECTIF
+  ──────────────────────────────────────────────────
+  MRO               1 semaine  Liquidité de base
+  (Main Refinancing Operations)
+
+  LTRO              3 mois     Liquidité moyen terme
+  (Long Term Refinancing Ops)
+
+  TLTRO             3 ans      Inciter les banques à
+  (Targeted LTRO)              prêter à l'économie
+  → TLTRO I  : 2014
+  → TLTRO II : 2016
+  → TLTRO III: 2019
+
+  PELTRO            ~1 an      Pandémie COVID (2020)
+  (Pandemic Emergency LTRO)
+
+  TIERING                      Exempter une partie des
+                               réserves excédentaires
+                               des taux négatifs
+                               (jusqu'à 6× les réserves
+                               obligatoires)</span>`},
+
+{id:31, ch:'s3', type:'comp',
+ q:"Sources de financement (funding) d'une banque : dépôts et émissions de dette.",
+ a:`<strong>Dépôts (passif stable) :</strong>
+<span class="schema">  Type                Caractéristique
+  ──────────────────  ───────────────────────────────
+  Comptes courants    Instantanément disponibles
+  Time deposits       Bloqués pour période fixe
+  Notice accounts     Délai de retrait ~3 mois
+  Corporate deposits  Majeure partie des dépôts EU
+                      Traitement LCR moins avantageux
+                      (retrait probable en crise)</span>
+<strong>Émissions de dette :</strong>
+<span class="schema">  Court terme   : Commercial Paper / Certificate of Deposit
+  Moyen/LT      : Obligations Senior (Preferred ou NPS)
+  Quasi-fonds   : Obligat. subordonnées (T2, AT1/CoCo)
+  propres         éligibles TLAC</span>
+<em>Les dépôts corporate sont les plus importants en volume mais les moins stables en crise.</em>`},
+
+{id:32, ch:'s3', type:'comp',
+ q:"NPL (Non Performing Loans) : les 3 étapes de traitement comptable.",
+ a:`<span class="schema">  ÉTAPE 1 : CLASSIFICATION (après 90 jours de retard)
+  ───────────────────────────────────────────────
+  • Prêt classé "non performant" (NPL)
+  • Tests de dépréciation réalisés
+  • Analyse de la recovery (valeur du collatéral)
+  • Le prêt reste au bilan (on ne le retire pas)
+
+  ÉTAPE 2 : PROVISION (Loss Given Default)
+  ───────────────────────────────────────────────
+  • Provision = Valeur comptable – Recovery estimée
+  • Provision = LGD (Loss Given Default)
+
+  ÉTAPE 3 : IMPACT BILAN
+  ───────────────────────────────────────────────
+  • Dépréciation → réduit les RÉSERVES (retained earnings)
+    au PASSIF → réduit les fonds propres réglementaires
+  • À l'ACTIF → crée le poste LLR (Loan Loss Reserves)
+  
+  BILAN IMPACT :
+  Actif : LLR (provision) ↑    Passif : Réserves ↓ (CET1↓)</span>`},
+
+{id:33, ch:'s3', type:'comp',
+ q:"Ratios bancaires liés aux NPL : NPL ratio, LLC ratio, Coverage ratio — formules et interprétation.",
+ a:`<span class="schema">  RATIO         FORMULE                  INTERPRÉTATION
+  ─────────────────────────────────────────────────────────
+  NPL Ratio   = NPL / Total Loans          % des prêts 
+                                           non performants
+                Cyclique (suit le PIB)
+
+  LLC Ratio   = Loan Loss Charges / Loans  Provisions 
+                                           créées chaque année
+                Permet comparaison inter-banques
+
+  Coverage    = LLR / NPL                  % des NPL 
+  Ratio                                    couverts par 
+                                           les provisions
+                Delta (1 – Coverage) 
+                = valeur du collatéral attendue</span>
+<span class="example">Ex: Coverage ratio = 70%
+→ 70% des NPL sont provisionnés
+→ La banque anticipe 30% de recovery sur les actifs gagés</span>`},
+
+{id:34, ch:'s3', type:'comp',
+ q:"Réglementation post-Lehman : TLAC, MREL, Bâle III — définitions et niveaux.",
+ a:`<strong>Objectif :</strong> éviter que le contribuable sauve les banques en cas de crise.<br><br>
+<span class="schema">  TLAC (Total Loss-Absorbing Capacity) — FSB
+  ──────────────────────────────────────────────
+  Créé par le Financial Stability Board
+  Capacité d'absorption des pertes bancaires
+  • Phase 1 : 16% des RWA (Risk-Weighted Assets)
+  • Phase 2 (2022+) : 18% des RWA
+  vs Bâle III : seulement 8% des RWA
+
+  MREL (Minimum Requirement Eligible Liabilities) — Europe
+  ──────────────────────────────────────────────────────────
+  Équivalent européen du TLAC
+  Harmonisation en cours en Europe
+  Inclut : CET1 + AT1 + T2 + NPS + (certains seniors)
+
+  ORDRE D'IMPUTATION DES PERTES (cascade) :
+  Capital (CET1) → AT1 coupons suspendus → pertes AT1
+  → T2 → Tier 3 (NPS) → Senior Preferred</span>`},
+
+{id:35, ch:'s3', type:'schema',
+ q:"Structure de la dette bancaire : hiérarchie complète de la séniorité, du plus senior au plus risqué.",
+ a:`<span class="schema">  HIÉRARCHIE DE SÉNIORITÉ BANCAIRE
+  (du plus protégé au plus risqué)
+
+  ┌────────────────────────────────────────────┐
+  │  COVERED BONDS (Pfandbriefe, Obligations   │ ← Le PLUS senior
+  │  foncières) — collatéralisées              │
+  ├────────────────────────────────────────────┤
+  │  SENIOR PREFERRED (anciens seniors)        │
+  │  → Pas bail-inable en premier              │
+  ├────────────────────────────────────────────┤
+  │  SENIOR NON-PREFERRED / TIER 3             │ ← Bail-inable
+  │  Depuis 2016, bullet, maturité ≥1 an       │
+  ├────────────────────────────────────────────┤
+  │  TIER 2 (T2)                               │
+  │  Maturité >5 ans, call ≤5 ans, pas step-up │
+  ├────────────────────────────────────────────┤
+  │  ADDITIONAL TIER 1 / CoCo                  │
+  │  Perpétuel, coupon discrétionnaire         │
+  │  Trigger CET1 5.125%                       │
+  ├────────────────────────────────────────────┤
+  │  EQUITY (Actions)                          │ ← Le PLUS risqué
+  └────────────────────────────────────────────┘</span>`},
+
+{id:36, ch:'s3', type:'comp',
+ q:"Obligations Tier 3 / Non Preferred Senior (NPS) : caractéristiques et rôle TLAC.",
+ a:`Les <strong>Non Preferred Senior (Tier 3)</strong> sont apparues en <em>2016</em>.<br><br>
+<strong>Caractéristiques :</strong>
+<span class="schema">  • Subordonnées aux Senior Preferred
+  • "Bail-Inable" → peuvent absorber les pertes
+  • BULLET (pas de call)
+  • Maturité résiduelle ≥ 1 an pour être éligibles TLAC/MREL
+  • Éligibles comme coussin TLAC entre fonds propres et seniors</span>
+<strong>Rôle :</strong> Premier coupon de sécurité pour les déposants et les seniors. En cas de résolution bancaire, les NPS absorbent les pertes avant les seniors.<br><br>
+<em>Pourquoi sans call ?</em> Pour garantir que ces instruments restent au bilan et constituent un vrai coussin de protection (pas de remboursement anticipé possible).`},
+
+{id:37, ch:'s3', type:'comp',
+ q:"Obligations Tier 2 (T2) : caractéristiques précises.",
+ a:`<strong>Tier 2 = dettes subordonnées aux seniors mais seniors aux AT1</strong><br><br>
+<span class="schema">  CARACTÉRISTIQUES TIER 2 :
+  ──────────────────────────────────────────────
+  Maturité      : Émises à une maturité > 5 ans
+  
+  Call          : Call ≤ 5 ans (à 5 ans maximum
+                  avant la maturité)
+  
+  Step-up       : INTERDIT (pas de step-up possible)
+  
+  Coupon        : Pas de différé de coupon SAUF
+                  au Point of Non-Viability (PONV)
+                  ou en cas de liquidation
+  
+  Absorption    : Déclenchée par le régulateur
+  de pertes       lorsque le PONV est atteint
+                  (Write-down ou conversion)</span>
+<em>Différence clé vs AT1 : le coupon T2 est contractuellement dû (moins discrétionnaire) ; le write-down ne se produit qu'au PONV sur décision du régulateur.</em>`},
+
+{id:38, ch:'s3', type:'comp',
+ q:"AT1 / CoCo : caractéristiques complètes et mécanisme de déclenchement.",
+ a:`<strong>AT1 (Additional Tier 1) = CoCo (Contingent Convertible)</strong><br>
+Senior aux actions mais subordonné à TOUS les autres créanciers.<br><br>
+<span class="schema">  CARACTÉRISTIQUES AT1/CoCo :
+  ──────────────────────────────────────────────────
+  Perpétuelle avec call ≤ 5 ans (date de call)
+  
+  Pas de step-up
+  
+  Coupon PUREMENT DISCRÉTIONNAIRE :
+  → La banque peut annuler le coupon SANS être
+    en défaut (à discrétion des régulateurs/gérants)
+  
+  MÉCANISME D'ABSORPTION DE PERTES :
+  → Write-down temporaire ou permanent du nominal
+  → OU conversion en actions
+  
+  TRIGGER de déclenchement :
+  → CET1 ≤ 5.125% (zone euro)
+  → CET1 ≤ 7.0%    (Royaume-Uni)</span>
+<span class="example">Exemple réel : Groupama AT1 — non paiement du coupon
+→ Impact immédiat sur le cours de l'obligation</span>
+<span class="tag tag-bad">Risque 1</span> Coupon annulé sans défaut
+<span class="tag tag-bad">Risque 2</span> Principal wiped out si CET1 < trigger`},
+
+// ══════════════════════════════════════════
+// CHAPITRE 4 — HIGH YIELD
+// ══════════════════════════════════════════
+
+{id:39, ch:'s4', type:'comp',
+ q:"Marché High Yield européen : taille, usages, comparaison avec l'IG.",
+ a:`<span class="schema">  TAILLE DU MARCHÉ (Europe) :
+  IG crédit  : ~2 000 milliards €  (dominant)
+  High Yield :   ~400 milliards €  (marché de niche)
+  
+  USAGES PRINCIPAUX DU HY :
+  ──────────────────────────────────────────────
+  1. LBO (Leveraged Buy-Out)
+     Achat d'entreprise avec dette élevée au bilan
+     Levier = rend l'equity plus rentable si succès
+  
+  2. Financement des Fallen Angels
+     Entreprises dégradées sous BBB-, exclues de l'IG
+     Les banques refusent souvent de prêter
+     Le marché HY prend le relai
+  
+  3. Structures complexes
+     Entreprises avec financement élaboré
+     Accès difficile si tensions opérationnelles</span>
+Le HY est souvent considéré comme le <em>complément du marché bancaire</em> pour les entreprises fragiles.`},
+
+{id:40, ch:'s4', type:'comp',
+ q:"Pourquoi le HY est une classe d'actifs diversifiante ? Rôle du coussin de spread.",
+ a:`<strong>Corrélation limitée aux taux souverains :</strong><br>
+Le spread HY (~475 bps vs govies) sert de "coussin" contre les hausses de taux.<br><br>
+<span class="schema">  HY vs BUND (corrélation sur 40 jours)
+  ──────────────────────────────────────
+  Généralementfaible corrélation :
+  Si taux montent de 100 bps
+  → Prix obligation HY baisse moins qu'une obligation IG
+    car spreads peuvent se comprimer simultanément
+  
+  EXCEPTION 2022 :
+  Hausse des taux TROP violente → spreads crédit s'écartent
+  aussi → les deux effets jouent contre le HY
+  
+  HY vs IG (surplus de rendement actuel) :
+  • HY G-spread vs govies : ~475 bps
+  • HY vs IG :               ~320 bps</span>
+<strong>Duration plus courte :</strong> HY ~3 ans (maturités 2-5 ans) vs IG ~5 ans → moins sensible aux taux`},
+
+{id:41, ch:'s4', type:'comp',
+ q:"Fallen Angels et Rising Stars : définitions et exemples sectoriels.",
+ a:`<strong>Fallen Angel</strong> = émetteur dégradé de l'IG (<BBB-) vers le HY<br>
+<strong>Rising Star</strong> = émetteur upgradé du HY vers l'IG (≥BBB-)<br><br>
+<span class="schema">  FALLEN ANGELS — Exemples historiques :
+  ─────────────────────────────────────────
+  • Automobile (2008-2009) : crise post-Lehman
+  • Énergie/Mines (2016) : chute du pétrole
+    → Secteur énergie pondération > 40% des indices HY US !
+  • Retail (2020) : Covid, Thomas Cook
+  
+  RISING STARS — Processus :
+  ─────────────────────────────────────────
+  Amélioration des ratios crédit :
+  → Désendettement (Net Debt/EBITDA ↓)
+  → Croissance EBITDA
+  → Rating upgrade BBB-
+  → Demande IG activée → spread se resserre fortement</span>
+<em>Acheter un Rising Star potentiel avant l'upgrade = stratégie très profitable (double bénéfice : spread + prix).</em>`},
+
+{id:42, ch:'s4', type:'calc',
+ q:"Probabilité de défaut implicite : formule et calcul numérique.",
+ a:`<strong>Formule :</strong>
+<span class="formula">$$P_{\\text{défaut}} = \\frac{\\text{Spread}}{1 - \\text{Recovery Rate}}$$</span>
+<span class="example">Exemple du cours Pommier :
+• Spread CDS de l'émetteur X = 800 bps = 8.00%
+• Recovery Rate estimée = 35%
+
+Probabilité défaut implicite = 0.08 / (1 – 0.35)
+                             = 0.08 / 0.65
+                             = 12.31%</span>
+<strong>Interprétation :</strong> Le marché price une probabilité de 12.31% que cet émetteur fasse défaut.<br><br>
+<strong>Recovery Rate moyenne HY Euro :</strong> ~30% sur le long terme<br>
+→ Varie fortement selon les actifs tangibles du bilan de l'émetteur<br>
+<span class="example">Cas extrême Abengoa : recovery = 3.25% seulement (très peu d'actifs tangibles)</span>`},
+
+{id:43, ch:'s4', type:'calc',
+ q:"Ratios de crédit HY : Net Debt/EBITDA (leverage) et EBIT/Interest Expenses (ICR). Formules et seuils.",
+ a:`<strong>1. Ratio de Levier (Leverage)</strong>
+<span class="formula">$$\\text{Leverage} = \\frac{\\text{Net Debt}}{\\text{EBITDA}}$$</span>
+<span class="example">Net Debt = Dettes financières – Trésorerie
+EBITDA = Earnings Before Interest, Taxes, Depreciation, Amortization
+
+Ex: Net Debt = 500M€, EBITDA = 100M€
+→ Leverage = 5.0x (très endetté pour HY)
+Seuil critique : > 6-7x = risque de défaut élevé
+IG = généralement < 3x</span>
+<strong>2. Interest Coverage Ratio (ICR)</strong>
+<span class="formula">$$\\text{ICR} = \\frac{\\text{EBIT}}{\\text{Interest Expenses}}$$</span>
+<span class="example">EBIT = Earnings Before Interest and Taxes
+Ex: EBIT = 80M€, Intérêts = 40M€ → ICR = 2.0x
+ICR < 1.5x = difficulté à payer les intérêts → stress
+ICR > 3x = soutenable</span>
+<em>Ces deux ratios permettent d'évaluer si l'émetteur peut gérer son endettement et payer ses intérêts.</em>`},
+
+{id:44, ch:'s4', type:'comp',
+ q:"Le cas Abengoa : chronologie et enseignements.",
+ a:`<span class="schema">  ABENGOA — Cas de défaut HY
+
+  PROFIL :
+  Émetteur espagnol, production/distribution d'énergie
+  renouvelable. Lourdement endetté : 25 milliards €.
+
+  CAUSES :
+  • Gestion financière désastreuse (dirigeants)
+  • Incapacité à réaliser une augmentation de capital
+  • Refus des banques de prêter davantage
+  
+  TIMELINE :
+  25 Novembre 2014 → DÉFAUT DE PAIEMENT
+  
+  ISDA → Déclenchement des CDS
+  
+  RECOVERY : 3.25% seulement !
+  (vs moyenne HY 30% → résultat catastrophique)
+  
+  ENSEIGNEMENTS :
+  → Actifs tangibles faibles = recovery très basse
+  → Levier très élevé + besoin de capitaux = risque défaut
+  → Les spreads ne compensaient pas le risque réel</span>`},
+
+{id:45, ch:'s4', type:'comp',
+ q:"Thomas Cook : causes du défaut et type de risque illustré.",
+ a:`<span class="schema">  THOMAS COOK — Cas de défaut HY
+
+  PROFIL :
+  Tour-opérateur britannique historique
+  
+  CAUSE PRINCIPALE :
+  Détérioration de l'activité liée à un changement
+  structurel du mode de consommation :
+  • Montée des sites de réservation en ligne
+  • Comparateurs de prix (Booking.com, etc.)
+  • Désintermédiation → Thomas Cook perd son avantage concurrentiel
+  
+  RISQUE ILLUSTRÉ :
+  "Business risk" / risque de disruption sectorielle
+  Le HY est très sensible à l'évolution économique
+  des émetteurs et de leurs secteurs</span>
+<em>Leçon : dans le HY, l'analyse des fondamentaux et du business model est CRITIQUE. Les spreads doivent refléter non seulement le levier mais aussi le risque business.</em>`},
+
+// ══════════════════════════════════════════
+// CHAPITRE 5 — DÉRIVÉS
+// ══════════════════════════════════════════
+
+{id:46, ch:'s5', type:'comp',
+ q:"Les 4 types de dérivés de taux et les 2 types de marchés. Tableau synthèse FRA/Future/Swap/Option/Swaption.",
+ a:`<strong>4 types de dérivés de taux :</strong> FRA, Futures, Swaps, Options<br><br>
+<span class="schema">  ┌──────────────┬──────────┬───────────┬───────────┬──────────────┐
+  │              │ FRA      │ Future    │ Swap      │ Option/Swapt │
+  ├──────────────┼──────────┼───────────┼───────────┼──────────────┤
+  │ Marché       │ OTC      │ Listé     │ OTC       │ Listé / OTC  │
+  │ Adaptabilité │ Forte    │ Faible    │ Forte     │ Forte (OTC)  │
+  │ Flux         │ Unique   │ Quotidien │ Multiple  │ Multiple     │
+  │              │          │ (appels   │           │              │
+  │              │          │ de marge) │           │              │
+  └──────────────┴──────────┴───────────┴───────────┴──────────────┘</span>
+<strong>2 marchés :</strong><br>
+• <em>Marché listé</em> : chambre de compensation, standardisé, appels de marge quotidiens<br>
+• <em>Marché OTC</em> : de gré à gré, pas de chambre de compensation, risque de contrepartie`},
+
+{id:47, ch:'s5', type:'comp',
+ q:"FRA (Forward Rate Agreement) : définition et mécanisme.",
+ a:`Un <strong>FRA</strong> est un accord de taux futurs entre deux contreparties, conclu sur le marché OTC.<br><br>
+<span class="schema">  MÉCANISME :
+  
+  Acheteur FRA  : paie le taux FIXE (connu à la signature)
+  Vendeur FRA   : paie le taux du MARCHÉ (en date de valeur)
+  
+  Un seul paiement en DATE DE VALEUR :
+  → Si taux marché > taux fixe : l'ACHETEUR reçoit
+  → Si taux marché < taux fixe : le VENDEUR reçoit
+  
+  FRA 3×12 = FRA qui commence dans 3 mois
+              et couvre une période de 9 mois
+              (jusqu'à 12 mois depuis aujourd'hui)</span>
+<strong>Notation :</strong> FRA N×M = commence dans N mois, expire dans M mois<br>
+→ Durée couverte = M – N mois<br><br>
+<strong>Objectif :</strong><br>
+• Acheteur = se couvre contre une <em>hausse</em> des taux futurs<br>
+• Vendeur = se couvre contre une <em>baisse</em> des taux futurs`},
+
+{id:48, ch:'s5', type:'calc',
+ q:"Calcul d'un flux FRA : formule et application numérique complète (FRA 3×12, 5%, 5.5%, 100 000€).",
+ a:`<strong>Formule du flux FRA (non actualisé) :</strong>
+<span class="formula">$$\\text{Flux brut} = N \\times (T_m - T_f) \\times \\frac{j}{360}$$</span>
+<strong>Flux actualisé en date de valeur :</strong>
+<span class="formula">$$\\text{Flux actualisé} = \\frac{N \\times (T_m - T_f) \\times \\frac{j}{360}}{1 + T_m \\times \\frac{j}{360}}$$</span>
+<span class="example">Application : FRA 3×12, Tf = 5%, Tm = 5.5%, N = 100 000€
+Durée couverte = 12 – 3 = 9 mois = 0.75 an
+
+Flux brut = 100 000 × (5.50% – 5.00%) × 0.75
+          = 100 000 × 0.5% × 0.75
+          = 375.00€
+
+Flux actualisé (en date de valeur, dans 3 mois) :
+= 375.00 / (1 + 5.50% × 0.75)
+= 375.00 / (1 + 0.04125)
+= 375.00 / 1.04125
+≈ 360.14€
+
+→ La banque verse 360.14€ à la compagnie.</span>
+<em>La compagnie est entièrement protégée : quelle que soit l'évolution des taux, elle remboursera toujours 103 750€ à terme.</em>`},
+
+{id:49, ch:'s5', type:'comp',
+ q:"Contrats Futures sur taux : définition, standardisation, appels de marge.",
+ a:`Un <strong>contrat future</strong> est un engagement de livrer (ou prendre livraison) d'une quantité déterminée d'un actif à une date et un prix fixés lors de la transaction.<br><br>
+<strong>Caractéristiques :</strong>
+<span class="schema">  • Titre fictif / emprunt notionnel (n'existe pas en réel)
+  • Défini par : nominal + coupon facial + maturité repr.
+  • Cotés en % du pair (comme les obligations)
+  • Livraison physique à l'échéance
+  • Standardisés : type d'actif + quantité + dates fixes
+  → Très liquides grâce à cette standardisation
+  
+  APPELS DE MARGE :
+  • Quotidiens selon variation du prix du contrat
+  • Si prix future monte et je suis short → je paie la marge
+  • Si prix future baisse et je suis long → je paie la marge
+  
+  CONTRATS PRINCIPAUX (euros) :
+  Bund  (10Y) : RXH0 — Taille 100 000€ — Durée ~8.93
+  Bobl  (5Y)  : OEH0 — Taille 100 000€ — Durée ~4.72
+  Schatz (2Y) : DUH0 — Taille 100 000€ — Durée ~1.85</span>`},
+
+{id:50, ch:'s5', type:'calc',
+ q:"Couverture du risque de taux avec des futures Bund. Calcul du nombre de contrats à vendre (exemple Daimler).",
+ a:`<strong>Objectif :</strong> Couvrir le risque de taux d'une obligation corporate pour n'être exposé qu'au spread de crédit.<br><br>
+<strong>Étape 1 : Calculer la contribution à la duration</strong>
+<span class="formula">$$\\text{Contribution} = \\frac{N \\times P\\% \\times D_{\\text{oblig}}}{VM_{\\text{ptf}}}$$</span>
+<span class="example">DAIGR 1½ 07/03/29 : Nominal=10M€, Prix=107.02%, Dur=8.73
+VM portefeuille = 200M€
+Contribution = (10 000 000 × 107.02% × 8.73) / 200 000 000 = 0.47</span>
+<strong>Étape 2 : Calculer le nombre de contrats à vendre</strong>
+<span class="formula">$$N_{\\text{contrats}} = \\frac{\\text{Contribution} \\times VM_{\\text{ptf}}}{P_{\\text{future}}\\% \\times \\text{Taille} \\times D_{\\text{future}}}$$</span>
+<span class="example">Future Bund Mar20 : Prix=174%, Taille=100 000€, Dur=8.93
+N = (0.47 × 200 000 000) / (174% × 100 000 × 8.93)
+N = 94 000 000 / 1 553 820
+N ≈ 60 contrats à VENDRE</span>
+Vérification : (–60 × 100 000 × 174% × 8.93) / 200M = –0.47 ✓`},
+
+{id:51, ch:'s5', type:'calc',
+ q:"Stratégie de pentification duration-neutre avec des futures (Schatz/Bobl). Calcul complet.",
+ a:`<strong>Contexte :</strong> Anticiper une pentification 2Y-5Y sans augmenter la duration globale.<br><br>
+<strong>Construction :</strong> Acheter Schatz (2Y) + Vendre Bobl (5Y) en égalisant les contributions à la duration.<br><br>
+<span class="example">Données :
+Schatz DUH0 : Durée=1.85, Prix=112.02%, Taille=100 000€
+Bobl  OEH0  : Durée=4.72, Prix=174.00%, Taille=100 000€
+VM portefeuille = 200M€
+
+OBJECTIF : Contribution Schatz = +0.25, Contribution Bobl = –0.25
+
+Contrats Schatz (à acheter) :
+N = (0.25 × 200M) / (112.02% × 100 000 × 1.85) = 245 contrats
+
+Contrats Bobl (à vendre) :
+N = (0.25 × 200M) / (174% × 100 000 × 4.72) = 60 contrats</span>
+<span class="schema">  RÉSULTAT :
+  • +245 Schatz : contribution +0.25
+  • –60 Bobl    : contribution –0.25
+  • Total duration = 0 (neutre!)
+  
+  Si la pente 2Y-5Y s'écarte de 100 bps :
+  → Performance ≈ +25 bps</span>`},
+
+{id:52, ch:'s5', type:'comp',
+ q:"Swap de taux (IRS) : définition, payeur vs receveur, exemple bancaire.",
+ a:`Un <strong>IRS (Interest Rate Swap)</strong> est un échange de flux d'intérêts :<br>
+• Même devise, même montant notionnel, même durée<br>
+• Seuls les <em>intérêts</em> sont échangés (pas le nominal)<br><br>
+<span class="schema">  PAYEUR DU SWAP = paie le FIXE, reçoit le VARIABLE
+  RECEVEUR DU SWAP = paie le VARIABLE, reçoit le FIXE
+  
+  EXEMPLE BANQUE A (cours Pommier) :
+  ──────────────────────────────────────────────
+  Banque A a un crédit à taux FIXE 4.5% (passif)
+  → Risque : si taux baissent, elle paie trop cher
+  
+  Solution : entrer dans un swap RECEVEUR (reçoit fixe)
+  → Banque A reçoit 4.5% fixe du swap
+  → Banque A paie Euribor 3M + 15 bps
+  
+  Résultat net : elle supporte Euribor 3M + 15 bps
+  → Si taux baissent : Euribor baisse → économie!</span>
+<strong>Exception :</strong> Cross Currency Swap (Xccy) = échange de nominaux en devises différentes`},
+
+{id:53, ch:'s5', type:'comp',
+ q:"Options financières : call vs put, strike, prime, ITM/ATM/OTM. Les 4 profils acheteur/vendeur.",
+ a:`<span class="schema">  CALL = droit d'ACHETER l'actif au prix strike
+  PUT  = droit de VENDRE  l'actif au prix strike
+  PRIME = coût de l'option (Black & Scholes)
+
+  4 PROFILS :
+  ────────────────────────────────────────────────
+  Acheteur Call  : pari à la HAUSSE
+    Gain illimité, perte max = prime
+    
+  Vendeur Call   : pari à la BAISSE
+    Gain = prime, perte illimitée (!)
+    
+  Acheteur Put   : pari à la BAISSE
+    Gain si S < K, perte max = prime
+    
+  Vendeur Put    : pari à la HAUSSE
+    Gain = prime, perte si S << K
+
+  MONEYNESS :
+  ITM (In The Money)     : Strike favorable → option a de la valeur
+  ATM (At The Money)     : Strike ≈ cours actuel
+  OTM (Out of The Money) : Strike défavorable</span>`},
+
+{id:54, ch:'s5', type:'comp',
+ q:"Stratégies optionnelles : spread, straddle, strangle, butterfly — définitions.",
+ a:`<span class="schema">  BULL SPREAD  = Achat call K1 + Vente call K2 (K2>K1)
+                Pari haussier à coût réduit
+  
+  BEAR SPREAD  = Achat put K2 + Vente put K1 (K2>K1)
+                Pari baissier à coût réduit
+  
+  STRADDLE     = Achat call + Achat put (même K, même maturity)
+  (achat)        Pari sur FORTE volatilité (indirectionnel)
+                 Gain si le sous-jacent bouge beaucoup
+  
+  STRADDLE     = Vente call + Vente put (même K, même maturity)
+  (vente)        Pari sur FAIBLE volatilité
+                 Gain si le sous-jacent reste stable
+  
+  STRANGLE     = Achat call K+ + Achat put K- (K+ > K-)
+                 Comme straddle mais moins cher, seuils plus larges
+  
+  BUTTERFLY    = Vente call K1 + Achat call K2 + Vente call K3
+                 Achat K1 + Vente 2×K2 + Achat K3
+                 Pari sur stabilité, profil de perte limité</span>`},
+
+{id:55, ch:'s5', type:'comp',
+ q:"Swaption : définition, payeuse vs receveuse, utilité.",
+ a:`Une <strong>swaption</strong> = option donnant le droit (non l'obligation) d'entrer dans un swap.<br><br>
+<span class="schema">  SWAPTION PAYEUSE :
+  Droit d'entrer dans un swap où l'on PAIE le fixe
+  → Utilisée si on anticipe une HAUSSE des taux
+  → Équivaut à un put sur les taux longs
+  
+  SWAPTION RECEVEUSE :
+  Droit d'entrer dans un swap où l'on REÇOIT le fixe
+  → Utilisée si on anticipe une BAISSE des taux
+  → Équivaut à un call sur les taux longs
+  
+  ABANDON : Si les conditions de marché sont meilleures
+            que le strike → on abandonne l'option</span>
+<strong>Utilités :</strong><br>
+• Entreprises : se protéger contre hausse des taux futurs tout en gardant la flexibilité de ne pas exercer si les taux baissent<br>
+• Spéculateurs : s'exposer à la volatilité des taux`},
+
+{id:56, ch:'s5', type:'comp',
+ q:"CDS Single Name : définition, déclenchement, cotation.",
+ a:`Un <strong>CDS (Credit Default Swap)</strong> = contrat par lequel un vendeur de protection s'engage à dédommager l'acheteur en cas d'événement de crédit affectant un émetteur.<br><br>
+<span class="schema">  MÉCANISME :
+  Acheteur → paie une prime périodique → Vendeur
+  En cas d'événement crédit :
+  → Vendeur verse la perte à l'acheteur
+  
+  ÉVÉNEMENTS DÉCLENCHEURS :
+  → Faillite
+  → Restructuration de dette
+  → Défaut de paiement
+  → Autres événements contractuels
+  
+  COTATION :
+  → En spread (bps/an)
+  → Si spread CDS s'écarte :
+    Acheteur protection : MTM progresse → plus-value
+    Vendeur protection  : MTM régresse → moins-value
+  
+  MARCHÉ : OTC (de gré à gré)
+  → Certaines chambres de compensation ont été créées
+    après la crise 2008 (suite CDS sur Lehman)</span>`},
+
+{id:57, ch:'s5', type:'comp',
+ q:"Indices de CDS iTraxx : composition et utilité pour se couvrir contre le risque de crédit.",
+ a:`<span class="schema">  INDICES ITRAXX (publiés par Markit)
+  ─────────────────────────────────────────────────
+  iTraxx Main     : 125 CDS les plus liquides (IG)
+  iTraxx HiVol    : 30 CDS à haute volatilité (IG)
+  iTraxx Xover    : 40 CDS liquides (HY)
+  
+  iTraxx Fin Senior : CDS senior financiers
+  iTraxx Fin Sub    : CDS subordonnés financiers</span>
+<strong>Utilisation :</strong>
+<span class="schema">  PROTECTION (acheter de la protection) :
+  Achat iTraxx Xover → couverture panier HY
+  Si spread s'écarte → MTM progresse → plus-value
+  
+  EXPOSITION (vendre de la protection) :
+  Vente iTraxx Main → exposition synthétique au crédit IG
+  Si spread se resserre → MTM progresse</span>
+<strong>Options sur indices :</strong><br>
+• <em>Option payeuse</em> = droit d'acheter protection → put sur le crédit<br>
+• <em>Option receveuse</em> = droit de vendre protection → call sur le crédit`},
+
+// ══════════════════════════════════════════
+// ANNALES
+// ══════════════════════════════════════════
+
+{id:58, ch:'sa', type:'calc',
+ q:"[ANNALE 2015] Quels sont les 3 facteurs de performance d'une obligation sur une période ?",
+ a:`<span class="schema">  PERFORMANCE TOTALE D'UNE OBLIGATION =
+  
+  1. PORTAGE (Carry)
+     = Coupon reçu pendant la période
+     + Accrued interest
+     
+  2. EFFET PRIX (variation des taux)
+     = ΔP = –Sensibilité × ΔTaux
+     Si taux baissent → prix monte → gain en capital
+     Si taux montent → prix baisse → perte en capital
+     
+  3. ROLL-DOWN
+     = Gain de prix dû à l'écoulement du temps
+       sur une courbe pentue
+     ≈ (Taux N ans – Taux N-1 ans) × Durée moy.</span>
+<span class="example">Ex: Obligation 5 ans, sensibilité 4.5, coupon 3%
+Hypothèse : taux baissent de 50 bps, courbe pentue (roll-down 40 bps)
+
+Portage = 3%
+Effet prix = +4.5 × 0.50% = +2.25%
+Roll-down = 40 bps = +0.40%
+Performance totale ≈ 3% + 2.25% + 0.40% = 5.65%</span>`},
+
+{id:59, ch:'sa', type:'comp',
+ q:"[ANNALE 2015] Différence entre ASW spread et Z-spread. Quand utiliser l'un ou l'autre ?",
+ a:`<strong>ASW (Asset Swap Spread) :</strong><br>
+Spread par rapport au taux swap de même maturité. Calculé à partir d'un seul point de la courbe swap.<br><br>
+<strong>Z-Spread :</strong><br>
+Spread constant ajouté à l'ensemble de la courbe des taux zéro coupon pour égaliser la valeur actuelle des flux au prix de marché.<br><br>
+<span class="schema">  ASW   → comparaison rapide, un seul point de courbe
+  
+  Z-Spread → plus précis, utilise toute la courbe ZC
+              Préféré pour les obligations longues ou
+              avec des profils de flux complexes
+  
+  OAS   → Z-spread ajusté des options (callable, putable)
+           Seul à utiliser pour comparer callable vs bullet</span>
+<em>Pour un switch entre deux obligations du même émetteur : utiliser le Z-Spread pour identifier laquelle est "cheap".</em>`},
+
+{id:60, ch:'sa', type:'comp',
+ q:"[ANNALE 2015] Stratégie barbell : définition et utilisation.",
+ a:`Une stratégie <strong>barbell</strong> consiste à concentrer les investissements aux deux extrêmes de la courbe (court terme ET long terme) en évitant le moyen terme.<br><br>
+<span class="schema">  BARBELL :
+  ──────────────────────────────────────────
+  Poids        : 50% court terme (2Y) + 50% long terme (30Y)
+  Résultat dur : duration équivalente au 10Y
+  Vs BULLET    : 100% investi sur le 10Y
+
+  QUAND EST-CE PROFITABLE ?
+  → Si la courbe se pentifie (bear steepening)
+    Le 2Y monte moins que le 10Y
+    → Barbell surperforme le Bullet 10Y
+
+  → Si la courbe s'aplatit (bull flattening)
+    Le 30Y surperforme fortement
+    → Barbell surperforme aussi</span>
+<em>Le barbell bénéficie d'une forte convexité. Il est souvent préféré au bullet quand on anticipe une forte volatilité des taux.</em>`},
+
+{id:61, ch:'sa', type:'comp',
+ q:"[ANNALE 2015] Composantes d'une obligation hybride corporate. Quels sont les risques spécifiques ?",
+ a:`Une <strong>hybride corporate</strong> a 3 composantes imbriquées :<br><br>
+<span class="schema">  1. COMPOSANTE TAUX
+     Sensibilité aux taux d'intérêt
+     Coupon fixe (jusqu'à la date de call)
+     Duration calculée jusqu'à la date de call
+
+  2. COMPOSANTE CRÉDIT
+     Sensibilité au spread de crédit de l'émetteur
+     Notation : 2-3 crans en-dessous du senior
+
+  3. COMPOSANTE QUASI-EQUITY
+     Perpétuelle ou très longue maturité
+     Coupon cumulatif suspendable
+     Corrélation positive aux actions de l'émetteur</span>
+<strong>Risques spécifiques :</strong>
+<span class="tag tag-bad">Extension risk</span> : l'émetteur ne calle pas à la première date → duration s'allonge brutalement<br>
+<span class="tag tag-bad">Skip coupon</span> : coupon suspendu sans être en défaut<br>
+<span class="tag tag-bad">Corrélation equity</span> : si les actions chutent → les hybrides aussi`},
+
+{id:62, ch:'sa', type:'comp',
+ q:"[ANNALE 2015] Pourquoi la notation CCC est-elle plus risquée qu'un BB en termes de probabilité de défaut ? Données Moody's.",
+ a:`<span class="schema">  PROBABILITÉS DE DÉFAUT CUMULATIVES (Moody's)
+  ─────────────────────────────────────────────────────
+  Rating  1Y      3Y      5Y      10Y
+  ──────  ──────  ──────  ──────  ──────
+  Aaa     0.00%   0.00%   0.07%   0.52%
+  Aa      0.02%   0.07%   0.18%   0.88%
+  A       0.07%   0.21%   0.43%   1.68%
+  Baa     0.17%   0.56%   1.09%   3.50%
+  Ba (BB) 1.00%   3.50%   6.50%  16.00%
+  B       4.50%  13.00%  20.00%  36.00%
+  Caa (CCC) 15%  35.00%  50.00%  65.00%</span>
+<em>Le CCC présente une probabilité de défaut 15x supérieure au BB sur 1 an (15% vs 1%). Le spread doit donc être TRÈS largement supérieur pour rémunérer ce risque.</em>
+
+Implied Default Probability CCC avec RR=30% et spread 1200bps :
+= 0.12 / (1-0.30) = 17.1% → cohérent avec les données Moody's`},
+
+{id:63, ch:'sa', type:'calc',
+ q:"[ANNALE 2019] Calcul du nombre de contrats Futures Bund pour couvrir une position. Méthode complète.",
+ a:`<strong>Méthode générale en 3 étapes :</strong>
+<span class="formula">$$N_{\\text{contrats}} = \\frac{VM_{\\text{oblig}} \\times D_{\\text{oblig}}}{P_{\\text{future}}\\% \\times \\text{Taille} \\times D_{\\text{future}}}$$</span>
+<span class="example">Données typiques d'annale :
+• Position : 10M€ nominal, prix 105%, duration 7.5
+• Future Bund : prix 165%, taille 100 000€, duration 8.5
+• Portefeuille : 150M€
+
+Contribution à la duration :
+= (10M × 105% × 7.5) / 150M = 0.525
+
+Nombre de contrats à VENDRE :
+= (0.525 × 150M) / (165% × 100 000 × 8.5)
+= 78 750 000 / 1 402 500
+≈ 56 contrats</span>
+<span class="schema">  RÈGLE GÉNÉRALE :
+  → Pour RÉDUIRE la duration  : VENDRE des futures
+  → Pour AUGMENTER la duration : ACHETER des futures
+  → Pour pari de PENTIFICATION : acheter Schatz + vendre Bobl</span>`},
+
+{id:64, ch:'sa', type:'calc',
+ q:"[ANNALE 2019-2021] Calcul de la probabilité de défaut implicite à partir d'un spread et d'un recovery rate.",
+ a:`<strong>Formule rappel :</strong>
+<span class="formula">$$PD_{\\text{implicite}} = \\frac{\\text{Spread}}{1 - \\text{Recovery Rate}}$$</span>
+<span class="example">Questions type annale :
+
+Q1 : Spread = 600 bps, RR = 40%
+PD = 0.06 / (1 – 0.40) = 0.06 / 0.60 = 10.0%
+
+Q2 : Spread = 800 bps, RR = 35% (exemple du cours)
+PD = 0.08 / (1 – 0.35) = 0.08 / 0.65 = 12.31%
+
+Q3 : Spread = 1200 bps, RR = 20%
+PD = 0.12 / (1 – 0.20) = 0.12 / 0.80 = 15.0%
+
+Q4 : PD = 15%, RR = 30% → quel spread ?
+Spread = PD × (1 – RR) = 15% × 70% = 10.5% = 1050 bps</span>
+<em>Moyen mnémotechnique : Le spread = ce que le marché veut en plus pour compenser la perte nette attendue (PD × LGD).</em>`},
+
+{id:65, ch:'sa', type:'comp',
+ q:"[ANNALE 2020-2021] Vrai/Faux HY : 'Le HY a une duration plus élevée que l'IG' — analysez.",
+ a:`<span class="tag tag-bad">FAUX</span><br><br>
+<strong>Réalité :</strong> Le HY a une duration <em>généralement PLUS FAIBLE</em> que l'IG.<br><br>
+<span class="schema">  DURATION MOYENNE HY : ~3 ans
+  → Émissions sur 2-5 ans de maturité
+  → Fragilité financière = impossible d'émettre long terme
+  
+  DURATION MOYENNE IG : ~5 ans
+  → Émissions de 3 à 10 ans, voire plus
+  → Qualité crédit permet d'aller sur des maturités longues</span>
+<strong>Conséquence importante :</strong><br>
+Le HY est <em>moins sensible aux variations de taux</em> que l'IG. En cas de hausse des taux, l'impact prix est donc plus faible sur le HY.<br><br>
+<em>C'est une des raisons pour lesquelles le HY est considéré comme une classe d'actifs "diversifiante" par rapport aux obligations investment grade.</em>`},
+
+{id:66, ch:'sa', type:'comp',
+ q:"[ANNALE 2020-2021] Séniorité des obligations bancaires : placez dans l'ordre Tier 2, AT1, NPS, Senior Preferred, Covered.",
+ a:`<span class="schema">  ORDRE DE SÉNIORITÉ (du plus au moins protégé)
+
+  ┌──────────────────────────────────────────┐
+  │  1. COVERED BONDS                        │ Actifs en collatéral
+  │     (Obligations foncières)              │ Extra-protection
+  ├──────────────────────────────────────────┤
+  │  2. SENIOR PREFERRED                     │ Dette senior classique
+  │     (anciens seniors)                    │
+  ├──────────────────────────────────────────┤
+  │  3. SENIOR NON-PREFERRED (NPS/Tier 3)    │ Bail-inable
+  │     Depuis 2016 — bullet                 │ 1er rang pertes
+  ├──────────────────────────────────────────┤
+  │  4. TIER 2 (T2)                          │ Subordonné
+  │     Maturité >5Y, call ≤5Y               │
+  ├──────────────────────────────────────────┤
+  │  5. ADDITIONAL TIER 1 (AT1/CoCo)         │ Très risqué
+  │     Perpétuel, coupon discrétionnaire    │
+  ├──────────────────────────────────────────┤
+  │  6. EQUITY (Actions)                     │ Le plus risqué
+  └──────────────────────────────────────────┘</span>`},
+
+{id:67, ch:'sa', type:'calc',
+ q:"[ANNALE 2019] Calcul du BEI (Breakeven Inflation) et stratégie. Qu'est-ce que la performance d'un linker ?",
+ a:`<strong>BEI (Breakeven Inflation) :</strong>
+<span class="formula">$$\\text{BEI} = r_{\\text{nominal}} - r_{\\text{réel}}$$</span>
+<span class="example">Ex: Bund 10Y nominal = 2.50%
+    DBRi 10Y (indexé inflation) = 0.75% (taux réel)
+    BEI = 2.50% – 0.75% = 1.75%
+    → Le marché anticipe 1.75% d'inflation sur 10 ans</span>
+<strong>Comparaison linker vs nominal :</strong>
+<span class="schema">  Si inflation réalisée > BEI (1.75%) :
+  → Le linker SURPERFORME le nominal
+  
+  Si inflation réalisée < BEI :
+  → Le nominal SURPERFORME le linker</span>
+<strong>Performance d'un linker :</strong>
+<span class="formula">$$\\text{Perf linker} \\approx C_{\\text{réel}} \\times \\text{Coeff}_{CPI} + \\Delta P$$</span>
+Le principal du linker est indexé sur le CPI → valorisation monte avec l'inflation. Protection garantie en cas de déflation (principal ne peut pas être < 100).`},
+
+// Cartes supplémentaires exhaustives
+
+{id:68, ch:'s1', type:'schema',
+ q:"Évolution du taux 10 ans Bund : les grandes périodes et régimes de taux. Que montrent les données du cours ?",
+ a:`<span class="schema">  CHRONOLOGIE DU BUND 10 ANS (cours Pommier 2025)
+
+  2009-2012 : ÈRE DRAGHI "Whatever It Takes"
+               → QE, taux négatifs BCE
+               → Bund 10Y commence à baisser fortement
+  
+  2016-2019 : TAUX DE DÉPÔT BCE NÉGATIF
+               → QE2, taux Bund parfois négatifs
+               → "Le risque sans taux"
+  
+  2016-2020 : BREXIT, GUERRE COMMERCIALE, COVID
+               → Fly-to-quality → Bund encore plus bas
+               → Pic Bund = réfuge ultime en risk-off
+  
+  2022      : GUERRE EN UKRAINE / INFLATION FORTE
+               → Bund 10Y passe de ~0% à ~2.5% en 1 an
+               → PLUS GRANDE HAUSSE DE TAUX DEPUIS 1980s
+               → Bear steepening brutal
+  
+  2023-2024 : NORMALISATION + PIVOT MONÉTAIRE BCE
+               → Bund 10Y se stabilise ~2.0-2.5%
+               → Attentes de baisse de taux 2024-2025</span>
+Données cours: Bund 10Y décembre 2024 = ~2.07%`},
+
+{id:69, ch:'s2', type:'comp',
+ q:"Marché primaire : qu'est-ce que la NIP (New Issue Premium) ? Pourquoi les émetteurs l'offrent-ils ?",
+ a:`<strong>NIP (New Issue Premium)</strong> = prime de rendement offerte par un émetteur sur le marché primaire par rapport au prix de ses obligations existantes sur le secondaire.<br><br>
+<span class="schema">  POURQUOI UNE NIP ?
+  
+  L'émetteur veut assurer le succès de son émission :
+  → Livre d'ordres sursouscrit = succès
+  → Sursouscription → peut augmenter la taille
+  → Sursouscription → peut baisser le coupon final
+  
+  EXEMPLE VALLOUREC :
+  Price Talk initial : 6.875%
+  Forte demande → taille passe de 300M€ à 400M€
+  Coupon final réduit à : 6.625%
+  NIP ≈ 25 bps vs secondaire (par rapport à Vallourec 2024)</span>
+<strong>Impact sur le secondaire :</strong><br>
+L'annonce du price talk déclenche un repricing de la souche existante au secondaire → le spread de la 2024 converge vers le price talk de la nouvelle 2022.`},
+
+{id:70, ch:'s3', type:'comp',
+ q:"Risque pro-cyclique des banques : expliquez pourquoi le risque de crédit bancaire est pro-cyclique.",
+ a:`Le risque de crédit bancaire est <strong>pro-cyclique</strong> car :<br><br>
+<span class="schema">  CYCLE ÉCONOMIQUE → RISQUE BANCAIRE
+
+  EXPANSION :
+  → Croissance forte
+  → Taux de défaut bas → NPL ratio bas
+  → Banques prêtent plus (volume)
+  → Primes de risque basses → marges comprimées
+
+  RÉCESSION :
+  → Contraction économique
+  → Taux de défaut augmente → NPL ratio monte
+  → Provisions bancaires augmentent → CET1 baisse
+  → Banques réduisent les prêts (credit crunch)
+  → Les entreprises ont encore plus de mal → cercle vicieux
+
+  EFFET AMPLIFICATEUR :
+  Régulation (Bâle III) = plus de fonds propres requis
+  pour les actifs risqués → en récession, banques vendent
+  les actifs risqués pour réduire RWA → aggrave la crise</span>`},
+
+{id:71, ch:'s4', type:'comp',
+ q:"Covenants dans les obligations HY : définition et rôle.",
+ a:`Les <strong>covenants</strong> sont des clauses contractuelles protectrices intégrées dans les prospectus d'émission HY.<br><br>
+<span class="schema">  TYPES DE COVENANTS :
+
+  COVENANTS FINANCIERS (maintenance covenants) :
+  → Ratios à respecter périodiquement
+  → Ex: Net Debt/EBITDA < 5x
+  → Ex: ICR > 1.5x
+  → Si violation → défaut technique (cross-default)
+
+  COVENANTS ACTIONS (incurrence covenants) :
+  → Restrictions sur les actions de l'émetteur
+  → Ex: limite sur les dettes additionnelles
+  → Ex: restrictions sur les dividendes
+  → Ex: restrictions sur les cessions d'actifs stratégiques
+
+  CHANGE OF CONTROL :
+  → En cas de rachat (M&A), les porteurs peuvent
+    demander le remboursement anticipé à 101%</span>
+<em>Les covenants protègent les investisseurs HY contre une dégradation de la structure financière de l'émetteur après l'émission.</em>`},
+
+{id:72, ch:'s5', type:'calc',
+ q:"Calcul du flux FRA quand le taux baisse (protection vendeur). Suite exemple FRA 3×12.",
+ a:`<strong>Suite de l'exemple FRA 3×12 (cours Pommier)</strong><br><br>
+Rappel : FRA 3×12 à 5%, N = 100 000€<br>
+<span class="example">CAS 2 : Euribor 9M tombe à 4.50% dans 3 mois
+
+Flux brut = 100 000 × (4.50% – 5.00%) × 0.75
+          = 100 000 × (–0.50%) × 0.75
+          = –375€ (la compagnie PAIE au vendeur)
+
+Flux actualisé :
+= –375 / (1 + 4.50% × 0.75)
+= –375 / 1.03375
+≈ –362.76€
+
+La compagnie paie 362.76€ à la banque
+(car le taux est moins élevé qu'anticipé)</span>
+<span class="schema">  RÉSULTAT FINAL (indépendant du taux réalisé) :
+  
+  Si Euribor 9M = 5.50% : elle emprunte 99 640€ à 5.50%
+  → Intérêts = 4 110€ → Total = 103 750€
+  
+  Si Euribor 9M = 4.50% : elle emprunte 100 362€ à 4.50%
+  → Intérêts = 3 387€ → Total = 103 750€
+  
+  Dans les deux cas : MÊME montant remboursé = 103 750€
+  → Le FRA a parfaitement isolé le risque de taux !</span>`},
+
+{id:73, ch:'s1', type:'calc',
+ q:"Calcul de la variation de prix d'une obligation suite à un mouvement de taux. Exemples numériques.",
+ a:`<strong>Formule fondamentale :</strong>
+<span class="formula">$$\\Delta P \\approx -P \\times \\text{Sensibilité} \\times \\Delta r$$</span>
+Où Sensibilité ≈ Duration / (1+r)<br><br>
+<span class="example">Exemple 1 : Obligation Prix=100, Duration=5, r=4%
+Sensibilité = 5/1.04 = 4.81
+Hausse des taux de +50 bps (0.005)
+ΔP = –100 × 4.81 × 0.005 = –2.40
+→ Prix passe de 100 à 97.60 ≈ –2.4%
+
+Exemple 2 : Obligation 10Y, Prix=95, Durée=8.5, r=3%
+Sensibilité = 8.5/1.03 = 8.25
+Baisse des taux de –100 bps
+ΔP = –95 × 8.25 × (–0.01) = +7.84
+→ Prix passe de 95 à 102.84 = +8.25%</span>
+<span class="schema">  RELATION INVERSE PRIX/TAUX :
+  Taux ↑ → Prix ↓  (le coupon fixe vaut moins)
+  Taux ↓ → Prix ↑  (le coupon fixe vaut plus)</span>`},
+
+{id:74, ch:'s2', type:'comp',
+ q:"Qu'est-ce qu'un 'Use of Proceed' dans une émission HY/IG ? Pourquoi est-ce important ?",
+ a:`Le <strong>Use of Proceed</strong> désigne l'utilisation que fera l'émetteur des fonds levés lors de l'émission obligataire.<br><br>
+<span class="schema">  EXEMPLES D'UTILISATION :
+  ──────────────────────────────────────────
+  Refinancement    : Rembourser une dette existante
+                     (ex: Vallourec 2022 → refi de dette)
+  
+  LBO              : Financer l'acquisition d'une entreprise
+  
+  Capex            : Financement d'investissements (usines…)
+  
+  Green project    : Projet à bénéfice environnemental
+                     (Green Bond spécifique)
+  
+  Général          : Besoins généraux du groupe (vague)</span>
+<strong>Importance pour l'analyste :</strong><br>
+• Refinancement = neutre/positif (réduction du coût de la dette)<br>
+• LBO = risque accru (levier ↑)<br>
+• Capex stratégique = croissance future (si projet rentable)<br>
+• "Besoins généraux" = manque de transparence → méfiance`},
+
+{id:75, ch:'s3', type:'comp',
+ q:"Différences de valorisation entre AT1, Tier 2 et Senior : pourquoi leurs spreads diffèrent-ils ?",
+ a:`<span class="schema">  STRUCTURE DE SPREAD BANCAIRE TYPIQUE
+  
+  Instrument       Spread vs govies  Raison
+  ──────────────   ───────────────   ──────────────────────────
+  Senior Preferred ~80-120 bps       Peu de risque de bail-in
+  
+  NPS/Tier 3       ~150-200 bps      Bail-inable, bullet
+  
+  Tier 2           ~250-350 bps      Subordonné, PONV trigger
+                                     Absorption pertes sur décision
+                                     du régulateur
+  
+  AT1/CoCo         ~400-700 bps+     Perpétuel, coupon discrétionnaire
+                                     Trigger CET1 5.125%
+                                     Write-down ou conversion actions
+  
+  FACTEURS QUI COMPRIMENT LES SPREADS AT1/T2 :
+  → Amélioration du ratio CET1 de la banque
+  → Résultats nets solides
+  → Courbe steep (bon NIM)
+  → Marché "risk-on"</span>`},
+
+{id:76, ch:'s4', type:'schema',
+ q:"Exposition sectorielle du HY : en quoi est-elle différente de l'IG ? Fallen Angels par secteur.",
+ a:`<span class="schema">  COMPOSITION IG vs HY (différences majeures)
+
+  IG :
+  • 43% Financières (Banking dominant)
+  • 49% Industrials (diversifié)
+  • 8% Utilities
+  → Très "financialisé", peu cyclique
+
+  HY :
+  • Peu de financières
+  • Fort poids Consommation cyclique, Énergie
+  • Télécoms, Media, Retail
+  → Très sensible au cycle économique
+  
+  FALLEN ANGELS HISTORIQUES PAR SECTEUR :
+  ──────────────────────────────────────────────────
+  2008-2009 : Automobile (General Motors, Ford)
+  2015-2016 : Énergie/Mines US (pétrole de schiste)
+              → énergie US = +40% de l'indice HY US !
+  2016      : Retail (déstabilisation par Amazon)
+  2020      : Airlines, Hôtellerie (Covid)
+              Thomas Cook, Carnival, IAG…</span>`},
+
+{id:77, ch:'s5', type:'schema',
+ q:"Schéma complet d'un swap de taux IRS : qui paie quoi dans quel sens ?",
+ a:`<span class="schema">  SWAP IRS — BANQUE A (payeur) vs BANQUE C (receveur)
+  
+  BANQUE A (payeur fixe)          BANQUE C (receveur fixe)
+  ───────────────────────         ───────────────────────
+  A emprunte à B à taux fixe 4.5%
+  A veut se transformer en taux variable
+  
+  DANS LE SWAP :
+  
+  BANQUE A ──── paie FIXE (ex: 4.5%) ────→ BANQUE C
+  BANQUE A ←─── reçoit EURIBOR 3M+15bps ─ BANQUE C
+  
+  RÉSULTAT POUR BANQUE A :
+  Paie  : 4.5% (crédit à B) + Euribor+15bps (swap)
+  Reçoit: 4.5% (swap)
+  Net   : Euribor 3M + 15 bps seulement
+  
+  Si Euribor baisse de 4.5% à 3% :
+  → Banque A ne paie plus que 3.15% → ÉCONOMIE !</span>
+<em>L'utilité principale d'un swap : transformer un endettement à taux fixe en taux variable (ou inversement) sans rembourser ni re-emprunter.</em>`},
+
+{id:78, ch:'sa', type:'calc',
+ q:"[ANNALE] Comment calculer le prix d'une obligation avec un taux actuariel donné ? Cas pratique 3 ans.",
+ a:`<strong>Obligation 3 ans, coupon 4%, valeur nominale 1000€, taux actuariel 5%</strong>
+<span class="formula">$$P = \\frac{C}{(1+r)^1} + \\frac{C}{(1+r)^2} + \\frac{C+N}{(1+r)^3}$$</span>
+<span class="example">C = 40€ (4% × 1000€), N = 1000€, r = 5%
+
+P = 40/1.05¹ + 40/1.05² + 1040/1.05³
+P = 40/1.05 + 40/1.1025 + 1040/1.157625
+P = 38.10 + 36.28 + 898.45
+P = 972.83€ < 1000€ (decote car coupon < taux marché)</span>
+<span class="schema">  RÈGLE GÉNÉRALE :
+  
+  Coupon > Taux actuariel → Prix > 100% (prime)
+  Coupon < Taux actuariel → Prix < 100% (décote)
+  Coupon = Taux actuariel → Prix = 100% (au pair)
+  
+  VÉRIFICATION :
+  Si r = 4% (= coupon) → P = 1000€ ✓</span>`},
+
+{id:79, ch:'s3', type:'comp',
+ q:"Tiering BCE : qu'est-ce que c'est et pourquoi a-t-il été mis en place ?",
+ a:`Le <strong>Tiering</strong> est un mécanisme de la BCE permettant d'exempter une partie des réserves excédentaires des banques des taux négatifs.<br><br>
+<span class="schema">  CONTEXTE :
+  Taux de dépôt BCE = négatif (ex: –0.5%)
+  Réserves excédentaires dans le système = ~4500 Mds€
+  → Les banques payaient la BCE pour déposer leurs liquidités
+  → Impact négatif sur la profitabilité bancaire
+  
+  MÉCANISME DU TIERING :
+  Réserves obligatoires = 1% des dépôts → taux 0%
+  Au-delà → taux de dépôt négatif
+  
+  TIERING (depuis 2019) :
+  Extension : jusqu'à 6× les réserves obligatoires
+  → Exemption de taux négatifs sur cette partie
+  → Réduit le coût des liquidités excédentaires
+  → Protège la profitabilité bancaire sans changer la politique</span>
+<em>Le tiering permet de maintenir une politique monétaire accommodante sans pénaliser excessivement les banques.</em>`},
+
+{id:80, ch:'s2', type:'comp',
+ q:"Obligations Green vs SDG Linked : lequel est plus contraignant pour l'émetteur ? Exemple Enel.",
+ a:`<span class="schema">  GREEN BOND                    SDG LINKED BOND
+  ──────────────────────────   ─────────────────────────────
+  Fonds fléchés sur un         Pas de fléchage des fonds
+  projet vert spécifique       
+  Rapport d'allocation          KPIs mesurables + audit tiers
+  annuel obligatoire           
+  Labellisation possible        Label ESG sur performance
+  (Climate Bonds Initiative)   
+  Pas de pénalité si projet    PÉNALITÉ si KPI non atteint :
+  sous-performe                coupon ↑ de +25 bps</span>
+<strong>Exemple Enel (premier SDG Linked Bond) :</strong>
+• KPI 1 : capacité installée renouvelable (objectifs 2021, 2024, 2027)
+• KPI 2 : réduction intensité carbone d'ici 2030
+• Audit annuel par EY (indépendant)<br><br>
+<em>Le SDG Linked Bond est plus contraignant car l'émetteur paie une pénalité financière s'il ne respecte pas ses engagements ESG.</em>`},
+
+{id:81, ch:'s1', type:'comp',
+ q:"Classes d'actifs obligataires : Souverain, Crédit IG, HY, Émergents — caractéristiques comparées.",
+ a:`<span class="schema">  CLASSE D'ACTIFS   NOTATION   TAUX MOY   DURATION   RISQUE
+  ─────────────────────────────────────────────────────────────
+  Souverains Core   AAA-AA     ~2%        ~5-7Y      Taux purs
+  (Bund, OAT)
+  
+  Souverains PIIGS  BBB-BBB-   ~3-5%      ~5-7Y      Taux + spread
+  (BTP, GGB)        /BB        
+  
+  Crédit IG         AAA-BBB-   ~3-4%      ~4-5Y      Taux + spread crédit
+  
+  High Yield        BB-CCC     ~6-8%      ~3Y        Spread dominant,
+                                                     peu de taux
+  
+  Émergents HC      BBB-B      ~5-8%      ~5-7Y      Taux + spread + FX
+  (USD)
+  
+  Émergents LC      BBB-B      ~6-10%     ~5-7Y      Taux local + FX risque
+  (devise locale)</span>
+<em>HC = Hard Currency (USD). LC = Local Currency (devise locale du pays émergent).</em>`},
+
+{id:82, ch:'s5', type:'comp',
+ q:"Options payers/receivers sur indices iTraxx : comment fonctionnent-elles ?",
+ a:`<strong>Option PAYEUSE sur iTraxx :</strong><br>
+Donne le droit (non l'obligation) d'<em>acheter de la protection</em> sur l'iTraxx à un spread déterminé (strike).<br>
+→ Équivaut à un <em>PUT sur le crédit</em> (bénéficie si les spreads s'écartent = si le crédit se détériore)<br><br>
+<strong>Option RECEVEUSE sur iTraxx :</strong><br>
+Donne le droit (non l'obligation) de <em>vendre de la protection</em> à un spread déterminé.<br>
+→ Équivaut à un <em>CALL sur le crédit</em> (bénéficie si les spreads se resserrent = si le crédit s'améliore)<br><br>
+<span class="schema">  UTILISATION PRATIQUE :
+  
+  Gérant craint un écartement des spreads :
+  → Achète une option PAYEUSE sur iTraxx Xover
+  → Si spreads Xover passent de 350 à 600 bps
+  → MTM de l'option progresse fortement
+  → Compense les pertes sur le portefeuille HY
+  
+  Gérant veut capter un resserrement de spreads :
+  → Vend une option PAYEUSE (ou achète une RECEVEUSE)</span>`},
+
+{id:83, ch:'s1', type:'calc',
+ q:"Stratégie d'allocation géographique duration-neutre : comment shorter le spread BTP/Bund ?",
+ a:`<strong>Objectif :</strong> Shorter le spread BTP/Bund (pari sur écartement du spread italie vs allemagne) en restant duration-neutre.<br><br>
+<span class="formula">$$\\text{Pour shorter } 1\\text{Y de duration spread BTP/Bund :}$$</span>
+<span class="schema">  → SHORT 1Y sur le Future BTP (italie)
+  → LONG 1Y sur le Future Bund (allemagne)
+  
+  Les deux jambes ont la même duration absolue
+  → Pas de risque de duration globale
+  → Uniquement exposé à l'ÉCART entre les deux
+  
+  EXEMPLE :
+  Si spread BTP/Bund s'écarte de +50 bps :
+  → La jambe BTP perd de la valeur (short → gain)
+  → La jambe Bund gagne de la valeur (long → gain)
+  → Double bénéfice sur l'écartement du spread !</span>
+<em>C'est l'équivalent d'une stratégie de "pente" mais appliquée aux spreads pays plutôt qu'à la courbe d'un même pays.</em>`},
+
+{id:84, ch:'s4', type:'comp',
+ q:"Qu'est-ce qu'un LBO ? Comment le financement HY intervient-il ?",
+ a:`Un <strong>LBO (Leveraged Buy-Out)</strong> est l'acquisition d'une entreprise en utilisant un fort effet de levier (dette).<br><br>
+<span class="schema">  STRUCTURE D'UN LBO TYPIQUE :
+
+  Financement      Montant    Coût      Risque
+  ─────────────────────────────────────────────
+  Equity           20-30%     élevé     premier rang de perte
+  Mezzanine PIK    5-10%      15-20%    très risqué
+  HY Bond          30-40%     7-12%     subordonné
+  Dette bancaire   30-40%     EURIBOR+  senior secured
+  ──────────────────────────────────────────────
+  TOTAL            100%       → Levier 4-7x EBITDA
+
+  MÉCANIQUE DU LEVIER :
+  Acheteur met 20M€ d'equity sur 100M€ d'entreprise
+  → Si entreprise vaut 140M€ en 5 ans :
+  Gain equity = 140M – 80M (dette) – 20M = 40M
+  Retour sur equity = 40M/20M = +200% !</span>
+→ Le HY finance la dette "junior" dans cette structure`},
+
+{id:85, ch:'s2', type:'comp',
+ q:"Qu'est-ce qu'un 'Step-up' dans une obligation ? Pourquoi les hybrides et AT1 n'en ont pas ?",
+ a:`Un <strong>step-up</strong> est une clause prévoyant une augmentation automatique du coupon si l'obligation n'est pas remboursée à une date prévue.<br><br>
+<span class="schema">  EXEMPLE DE STEP-UP :
+  Obligation avec call à 5 ans et step-up de +100 bps
+  → Si l'émetteur ne calle pas à 5 ans
+  → Le coupon passe de 4% à 5% automatiquement
+  → Fort incitatif à callet pour l'émetteur
+  
+  HYBRIDES CORPORATE :
+  → Structure avec reset (pas step-up strict)
+  → Coupon se "reset" sur la courbe swap
+  → Incite aussi à callet mais différemment
+
+  AT1/CoCo et T2 :
+  → INTERDICTION DES STEP-UPS réglementaire
+  → Les régulateurs (Bâle III) ont interdit les step-ups
+  → Raison : un step-up crée une incitation à rembourser
+  → Or les AT1/T2 doivent être des vrais coussins permanents</span>
+<em>L'interdiction des step-ups sur AT1 garantit que ces instruments restent au bilan comme vrais coussins.</em>`},
+
+{id:86, ch:'sa', type:'comp',
+ q:"[ANNALE 2019-2021] Différence entre Payeur et Receveur dans un swap IRS. Qui bénéficie d'une hausse des taux ?",
+ a:`<span class="schema">  PAYEUR DU SWAP :
+  → Paie le taux FIXE
+  → Reçoit le taux VARIABLE (Euribor)
+  → Position similaire à être SHORT en obligations
+  → BÉNÉFICIE d'une HAUSSE des taux variables
+    (car Euribor monte → reçoit plus)
+  → Perd si les taux baissent
+  
+  RECEVEUR DU SWAP :
+  → Reçoit le taux FIXE
+  → Paie le taux VARIABLE (Euribor)
+  → Position similaire à être LONG en obligations
+  → BÉNÉFICIE d'une BAISSE des taux
+    (car le fixe reçu est relativement meilleur)
+  → Perd si les taux montent
+  
+  CORRESPONDANCE :
+  Payeur = emprunteur du swap = "short duration"
+  Receveur = prêteur du swap = "long duration"</span>`},
+
+{id:87, ch:'s3', type:'comp',
+ q:"Point of Non-Viability (PONV) : qu'est-ce que c'est ? Impact sur T2 et AT1.",
+ a:`Le <strong>PONV (Point of Non-Viability)</strong> est le seuil critique auquel une banque est considérée comme non-viable par le régulateur, déclenchant l'absorption des pertes.<br><br>
+<span class="schema">  DÉFINITION :
+  Banque en PONV = régulateur juge que sans intervention
+  publique ou absorption des instruments, la banque ferait faillite
+
+  DÉCLENCHEMENT :
+  → Décision du régulateur (BCE / résolution nationale)
+  → PAS automatique (contrairement au trigger CET1 des AT1)
+  
+  IMPACT SUR T2 :
+  → Absorption de pertes UNIQUEMENT au PONV
+  → Write-down ou conversion en actions
+  → Déclenchement = décision RÉGLEMENTAIRE
+
+  IMPACT SUR AT1/CoCo :
+  → Déclenchement AUTOMATIQUE si CET1 < 5.125%
+  → ET/OU au PONV selon les termes du contrat
+  → Plus agressif que le T2</span>
+<em>Différence clé : l'AT1 a un trigger CET1 quantitatif automatique en plus du PONV qualitatif.</em>`},
+
+{id:88, ch:'s5', type:'comp',
+ q:"Pourquoi les contrats futures sont-ils plus liquides que les FRA et les swaps ?",
+ a:`<span class="schema">  LIQUIDITÉ COMPARATIVE :
+  
+  FUTURES (marché listé) :
+  ✓ Standardisés : un seul contrat par type/maturité
+  ✓ Cotés en continu sur Eurex (plateforme électronique)
+  ✓ Chambre de compensation = pas de risque contrepartie
+  ✓ Prix transparent = découverte des prix efficace
+  ✓ Appels de marge = gestion automatique du risque
+  ✓ Facilement fermés : vendre sa position à tout moment
+  
+  FRA (OTC) :
+  ✗ Contrat sur mesure = chaque deal est unique
+  ✗ Pas de cotation centralisée
+  ✗ Risque de contrepartie (même si collatéral)
+  ✗ Difficile à revendre avant maturité
+  
+  SWAPS (OTC) :
+  ✗ Même problèmes que FRA
+  ✗ Durées longues = engagement long terme
+  ✓ Marchés des swaps EUR sont toutefois très liquides</span>`},
+
+{id:89, ch:'sa', type:'calc',
+ q:"[ANNALE] Calcul de la performance d'une stratégie de steepening avec des futures. Si la pente s'écarte de 50 bps.",
+ a:`<strong>Rappel du trade steepener Schatz/Bobl :</strong>
+<span class="example">+245 Schatz (contribution +0.25) → Long 2Y
+–60  Bobl   (contribution –0.25) → Short 5Y
+Duration totale = 0 (neutre)</span>
+<strong>Calcul de la performance :</strong>
+<span class="formula">$$\\text{Perf} \\approx \\text{Contribution} \\times \\Delta\\text{Pente} \\times \\text{Facteur}$$</span>
+<span class="example">Si la pente 2Y-5Y s'écarte de 100 bps :
+→ Performance ≈ +25 bps (exemple du cours)
+
+Si la pente s'écarte de 50 bps seulement :
+→ Performance ≈ +25 × (50/100) = +12.5 bps
+
+Si la pente se resserre de 50 bps (aplatissement) :
+→ Performance ≈ –12.5 bps (perte)</span>
+<span class="schema">  INTUITION :
+  Short 5Y (Bobl) : si 5Y monte → valeur future baisse → gain
+  Long 2Y (Schatz): si 2Y baisse → valeur future monte → gain
+  Les deux effets jouent ensemble en cas de steepening</span>`},
+
+{id:90, ch:'sa', type:'comp',
+ q:"[ANNALE 2020-2021] Qu'est-ce que le MREL ? Comment est-il différent du TLAC ?",
+ a:`<span class="schema">  TLAC (Total Loss-Absorbing Capacity)
+  ─────────────────────────────────────────────────
+  Créé par : FSB (Financial Stability Board) = mondial
+  Cible     : Banques systémiques mondiales (G-SIBs)
+  Niveau    : 16% des RWA (puis 18% depuis 2022)
+  Contenu   : Fonds propres + dettes bail-inables
+  
+  MREL (Minimum Requirement Eligible Liabilities)
+  ─────────────────────────────────────────────────
+  Créé par  : Union Européenne (BRRD)
+  Cible     : TOUTES les banques EU (pas seulement G-SIBs)
+  Niveau    : Variable selon la banque (calculé par rég.)
+  Contenu   : CET1 + AT1 + T2 + NPS + certains seniors
+  Statut    : Pas encore totalement harmonisé en Europe
+  
+  DIFFÉRENCES CLÉS :
+  TLAC = standard mondial minimum pour grandes banques
+  MREL = standard EU adapté à chaque banque
+  MREL > TLAC pour les grandes banques systémiques EU</span>`}
+
+
+// ===== QUESTIONS PROJETEES =====
+,{id:91, ch:'sp', type:'calc',
+ q:"[PROJECTION] CALCUL FRA 3x12 : Une compagnie achète un FRA 3x12 à 5% sur 100 000 EUR. Dans 3 mois, l'Euribor 9M est à 5.5%. Quel montant reçoit-elle ?",
+ a:`<strong>Formule FRA :</strong>
+<span class="formula">$$\\text{Flux brut} = 100{,}000 \\times 0.50\\% \\times \\tfrac{270}{360} = \\mathbf{375 \\text{ EUR}}$$</span>
+<span class="formula">$$\\text{VA} = \\frac{375}{1 + 5.5\\% \\times \\tfrac{270}{360}} \\approx \\mathbf{360.14 \\text{ EUR}}$$</span>
+<strong>Interprétation :</strong> Tm (5.5%) > Tf (5%) → l'acheteur de FRA reçoit la différence actualisée.
+<span class="example">Si Euribor tombe à 4.5% → la compagnie paie 362.76€ à la banque</span>`}
+
+,{id:92, ch:'sp', type:'calc',
+ q:"[PROJECTION] CALCUL Steepener duration-neutre : Portefeuille 200M EUR. Schatz dur=1.85, prix=112.02%, taille 100k. Bobl dur=4.72, prix=174%, taille 100k. Construire une position steepener.",
+ a:`<strong>Objectif : contributions duration égales et opposées</strong>
+<span class="schema">Jambe Short Bobl :
+  −60 contrats → contribution = −(60 × 100k × 174% × 4.72) / 200M ≈ −0.25
+
+Jambe Long Schatz :
+  +245 contrats → contribution = +(245 × 100k × 112.02% × 1.85) / 200M ≈ +0.25
+
+Bilan : Duration nette ≈ 0 → position duration-neutre</span>
+<strong>Si la pente 2Y-5Y s'écarte de 100 bps → gain ≈ 25 bps de performance</strong>
+<span class="example">Steepener = long court terme + short moyen/long terme</span>`}
+
+,{id:93, ch:'sp', type:'comp',
+ q:"[PROJECTION] Quelle différence entre un Green Bond et un Sustainability-Linked Bond ? Exemple de pénalité.",
+ a:`<strong>Green Bond :</strong>
+• Produit d'émission affecté à un <em>projet vert spécifique</em> (éolien, solaire, eau...)
+• Reporting sur l'utilisation des fonds — pas de pénalité si le projet sous-performe
+<br>
+<strong>Sustainability-Linked Bond (SLB) :</strong>
+• Lié à des objectifs globaux de durabilité de l'émetteur (pas un projet précis)
+• Si objectif non atteint → <strong>step-up du coupon</strong>
+<br>
+<strong>Exemple Enel (1er SLB mondial, 2019) :</strong>
+• Objectif : hausse capacité renouvelable d'ici 2021/2024/2027
+• Audité par EY
+• Non-atteinte → coupon augmente de <strong>+25 bps</strong>
+<span class="example">Green Bond = "use of proceeds". SLB = objectif performance émetteur avec pénalité.</span>`}
+
+,{id:94, ch:'sp', type:'comp',
+ q:"[PROJECTION] Expliquez les 3 étapes comptables de traitement d'un NPL et leur impact sur le bilan bancaire.",
+ a:`<strong>Étape 1 : Classification (après 90 jours de retard)</strong>
+• Prêt classé NPL — test de dépréciation obligatoire
+• Prêt maintenu au bilan à valeur nominale
+<br>
+<strong>Étape 2 : Provisionnement (LGD)</strong>
+• Provision = valeur comptable − recovery estimée
+• Crée un poste "Loan Loss Reserves" (LLR) à l'actif
+<br>
+<strong>Étape 3 : Impact sur les fonds propres</strong>
+• Dépréciation impacte les <em>réserves (retained earnings)</em>
+• Baisse du CET1 → dégradation de la capitalisation réglementaire
+<span class="example">Ratio NPL = NPL / Total Loans | Coverage ratio = LLR / NPL</span>`}
+
+,{id:95, ch:'sp', type:'comp',
+ q:"[PROJECTION] Comment les hybrides corporate sont-ils traités en IFRS et par les agences ? Pourquoi l'émetteur est-il incité à les rembourser au premier call ?",
+ a:`<strong>Traitement IFRS :</strong>
+• Perpétuelles → comptabilisées en <strong>capital</strong> (fonds propres) au bilan
+• Coupon = dividende → non déductible fiscalement en principe
+<br>
+<strong>Traitement agences (Moody's / S&P / Fitch) :</strong>
+• <strong>50% fonds propres / 50% dette</strong> → améliore le ratio de levier
+• Condition : coupon optionnel + maturité longue (>= 5 ans à la prochaine date de call)
+<br>
+<strong>Incitation au call :</strong>
+• Au-delà du 1er call : step-up du coupon → l'obligation devient plus chère pour l'émetteur
+• Ne pas caller = signal négatif sur la capacité financière
+<span class="example">Non-call Groupama AT1 → chute violente du cours. Marché = convention que les hybrides sont callées.</span>`}
+
+,{id:96, ch:'sp', type:'comp',
+ q:"[PROJECTION] Expliquez la parité des taux d'intérêt. Pourquoi un investisseur EUR qui achète une obligation USD ne capture-t-il pas le pick-up de taux ?",
+ a:`<strong>Parité des taux d'intérêt :</strong>
+• Pour éliminer le risque de change, l'investisseur achète un forward FX
+• Le coût de cette couverture = exactement le <em>différentiel de taux entre les deux devises</em>
+• Résultat : le pick-up de rendement est <strong>annulé par le coût de couverture FX</strong>
+<br>
+<strong>Exemple :</strong>
+• USD 2Y = 4.5% | EUR 2Y = 2.5% → différentiel apparent = +200 bps
+• Couverture EURUSD sur 2 ans ≈ −200 bps
+• Rendement net en EUR ≈ 2.5% — identique à l'obligataire EUR
+<br>
+<strong>Exception :</strong> profiter d'une courbe USD plus pentue en couvrant seulement partiellement
+<span class="example">"No free lunch" sur les devises couvertes — la parité est quasi-arbitrée en permanence</span>`}
+
+,{id:97, ch:'sp', type:'calc',
+ q:"[PROJECTION] CALCUL Roll-Down : Une obligation US 5Y rapporte 2.17% sur 1 an dont 90 bps de roll-down. Si taux 5Y=2.50%, taux 4Y=2.30%, Duration=4.5, vérifier ce roll-down.",
+ a:`<strong>Formule Roll-Down :</strong>
+<span class="formula">$$\\text{Roll-Down} = (2.50\\% - 2.30\\%) \\times 4.5 = \\mathbf{0.90\\%} = 90 \\text{ bps}$$</span>
+<strong>Décomposition du rendement total annuel :</strong>
+• Carry (coupon net) = 1.27%
+• Roll-down = 0.90%
+• Total = 2.17%
+<strong>Intuition :</strong> Dans 1 an, l'obligation 5Y devient une 4Y. Si courbe pentue, le taux 4Y est plus bas → prix plus élevé → gain en capital.
+<span class="example">Plus la courbe est pentue, plus le roll-down est important. C'est un argument pour investir à des points "steep" de la courbe.</span>`}
+
+,{id:98, ch:'sp', type:'comp',
+ q:"[PROJECTION] Composez les indices iTraxx. Différences entre Main, HiVol, Xover, Fin Senior, Fin Sub.",
+ a:`<strong>Les indices iTraxx (publiés par Markit) :</strong>
+<span class="schema">iTraxx Main       : 125 entités Investment Grade (les plus liquides)
+iTraxx HiVol      :  30 entités haute volatilité (sous-ensemble du Main)
+iTraxx Xover      :  40 entités High Yield (les plus liquides)
+iTraxx Fin Senior :  CDS senior des financières (banques, assurances)
+iTraxx Fin Sub    :  CDS subordonnés des financières (T2, AT1)</span>
+<strong>Utilisation :</strong>
+• Achat protection Xover = se couvrir contre risque HY
+• Vente protection Main = s'exposer au crédit IG
+• Fin Sub >> Fin Senior en spread (risque subordonné)
+<span class="example">Les iTraxx sont cotés en bps. Écartement = acheteur de protection gagne. Rollés tous les 6 mois (mars/septembre).</span>`}
+
+,{id:99, ch:'sp', type:'comp',
+ q:"[PROJECTION] Quels sont les outils de refinancement de la BCE ? Distinguez MRO, LTRO, TLTRO I/II/III, PELTRO et le mécanisme de Tiering.",
+ a:`<strong>Opérations de refinancement BCE :</strong>
+<span class="schema">MRO (Main Refinancing Op.)   → 1 semaine, taux directeur principal
+LTRO (Long Term Refin. Op.)  → 3 mois, refinancement classique
+TLTRO I (2014)               → 4 ans, conditionné au crédit octroyé
+TLTRO II (2016)              → 4 ans, taux bonifiés si objectifs atteints
+TLTRO III (2019)             → 3 ans, conditions Covid assouplies
+PELTRO (2020)                → réponse pandémie, taux très bas</span>
+<strong>Tiering :</strong>
+• Exemption de taux négatif jusqu'à 6× les réserves obligatoires
+• But : protéger la rentabilité bancaire contre les taux négatifs
+• Au-delà du seuil : taux de dépôt (négatif) s'applique
+<span class="example">Excédent de liquidité BCE post-QE ≈ 4 500 Mds EUR — problème structurel pour les banques.</span>`}
+
+,{id:100, ch:'sp', type:'comp',
+ q:"[PROJECTION] Qu'est-ce qu'un Cross Currency Swap (Xccy) ? En quoi diffère-t-il d'un IRS classique ?",
+ a:`<strong>IRS (Interest Rate Swap) classique :</strong>
+• Échange de flux d'intérêts en <em>même devise</em>
+• Taux fixe vs taux variable (Euribor)
+• Nominaux <strong>jamais échangés</strong> (même devise → compensation)
+<br>
+<strong>Cross Currency Swap (Xccy) :</strong>
+• Échange de flux en <em>deux devises différentes</em>
+• Nominaux échangés en <strong>début ET en fin</strong> de swap
+• Ex : payer EUR fixe / recevoir USD fixe
+• Inclut une composante change en plus de la composante taux
+<br>
+<strong>Utilisation :</strong>
+• Émetteur EUR en USD → swap Xccy pour éliminer risque de change
+• Coût = <em>cross currency basis</em> (demande relative des deux devises)
+<span class="example">Base Xccy EUR/USD négative = les USD sont plus demandés → coûte cher à l'investisseur EU de se couvrir</span>`}
+
+,{id:101, ch:'sp', type:'comp',
+ q:"[PROJECTION] Mécanisme d'un CoCo AT1 : qu'est-ce que le PONV ? Quand le coupon est-il annulé ? Seuil CET1 ?",
+ a:`<strong>CoCo (Contingent Convertible) = Additional Tier 1 :</strong>
+Perpétuelles subordonnées, senior uniquement aux actions ordinaires.
+<br>
+<strong>Absorption des pertes :</strong>
+• Dépréciation temporaire/permanente du nominal, ou conversion en actions
+• Déclenché si CET1 tombe sous <strong>5.125%</strong> (courant) ou 7% (UK)
+<br>
+<strong>PONV (Point of Non-Viability) :</strong>
+• Décision du régulateur : banque non viable sans aide publique
+• Au PONV → absorption des pertes AT1 avant T2
+<br>
+<strong>Coupon annulé quand :</strong>
+• CET1 < seuil de conversion
+• PONV déclenché par le régulateur
+• Maximum Distributable Amount (MDA) dépassé
+• Décision discrétionnaire du management (coupon optionnel)
+<span class="example">Credit Suisse mars 2023 → AT1 écrits à zéro lors du rachat par UBS, avant même les actionnaires.</span>`}
+
+,{id:102, ch:'sp', type:'comp',
+ q:"[PROJECTION] Le cas Abengoa : expliquez le défaut et pourquoi la recovery était de seulement 3.25%.",
+ a:`<strong>Abengoa :</strong> groupe espagnol d'ingénierie et énergies renouvelables.
+<br>
+<strong>Faits :</strong>
+• Endettement massif (~25 milliards EUR)
+• Défaut annoncé le <strong>25 novembre 2014</strong>
+• Incapacité à réaliser une augmentation de capital
+• Banques refusent de refinancer — gestion catastrophique
+<br>
+<strong>Pourquoi recovery = 3.25% seulement ?</strong>
+• Très peu d'actifs <em>tangibles</em> dans le bilan (activité de services/concessions)
+• Projets et concessions difficiles à liquider rapidement
+• Procédure longue et coûteuse → peu de valeur résiduelle
+• L'ISDA a déclenché le settlement des CDS à 3.25%
+<br>
+<strong>Leçon : Recovery Rate dépend de la tangibilité des actifs</strong>
+<span class="example">Industrie lourde / immobilier → recovery ~40-60%. Services / tech → parfois moins de 10%.</span>`}
+
+,{id:103, ch:'sp', type:'comp',
+ q:"[PROJECTION] Qu'est-ce qu'une stratégie Breakeven Inflation ? Comment la construire avec des obligations indexées ?",
+ a:`<strong>Objectif :</strong> S'exposer à la <em>hausse des anticipations d'inflation</em> sans risque de taux réels.
+<br>
+<strong>Construction :</strong>
+<span class="schema">1. Achat d'une OATi (obligation indexée inflation)
+   → Sensible aux taux réels ET à l'inflation
+   
+2. Vente de Futures Bund (ou IRS) pour couvrir les taux réels
+   → Élimine l'exposition aux taux réels
+   
+3. Position résiduelle = exposition pure au Breakeven d'inflation (BEI)</span>
+<strong>Si les anticipations d'inflation montent → la position gagne.</strong>
+<br>
+<strong>Instrument alternatif :</strong>
+• Zero Coupon Inflation Swap : payer l'inflation réalisée / recevoir taux fixe
+<span class="example">BEI = Taux nominal − Taux réel. Ex : nominal 2.5%, réel 0.3% → BEI = 2.2%</span>`}
+
+,{id:104, ch:'sp', type:'comp',
+ q:"[PROJECTION] Fallen Angels vs Rising Stars : mécanisme et impact sur les spreads. Exemples.",
+ a:`<strong>Fallen Angel :</strong>
+• Émetteur IG dégradé sous BBB− → passe en High Yield
+• Les fonds IG sont <em>forcés de vendre</em> (contraintes de mandat/réglementaires)
+• Les fonds HY achètent → mouvement souvent excessif puis reversal
+• Impact : <strong>écartement brutal des spreads</strong> au moment de la dégradation
+• Exemples : Ford, Renault, Marks and Spencer (2020), secteur énergie US (2015)
+<br>
+<strong>Rising Star :</strong>
+• Émetteur HY upgradé au-dessus de BBB− → rejoint le gisement IG
+• Les fonds IG anticipent et achètent en amont → <strong>resserrement progressif</strong>
+<br>
+<strong>Stratégie :</strong>
+• Identifier les "prochains Rising Stars" avant le consensus → fort potentiel de resserrement
+<span class="example">Sur l'indice HY US en 2015, le secteur énergie pesait plus de 40% — risque de Fallen Angels massif.</span>`}
+
+,{id:105, ch:'sp', type:'comp',
+ q:"[PROJECTION] Comparez les 5 stratégies de relative value obligataire : courbe, extension, switch intra-sectoriel, switch extra-sectoriel, basis trade.",
+ a:`<strong>1. Arbitrage de courbe (intra-émetteur) :</strong>
+Comparer les Z-Spreads de différentes souches d'un même émetteur — acheter le point "cheap"
+<em>Ex : TEVA 2024 et 2027 même Z-Spread → acheter la 2024 (moins de risque duration)</em>
+<br>
+<strong>2. Extension :</strong>
+Vendre une maturité courte, acheter plus long pour capter un pick-up de spread
+<em>Ex : Vendre SNAM 2025, acheter SNAM 2026 → +25 bps yield, +4 bps Z-Spread, +1.8Y duration</em>
+<br>
+<strong>3. Switch intra-sectoriel :</strong>
+Changer d'émetteur dans le même secteur pour capter un écart de valeur relative
+<em>Ex : Vendre Grand City Properties, acheter Aroundtown → +30 bps Z-Spread, même rating</em>
+<br>
+<strong>4. Switch extra-sectoriel :</strong>
+Rotation sectorielle pour profiter d'un changement macro
+<em>Ex : Vendre Vinci (sensible aux taux), acheter Goldman Sachs (bénéficie de la hausse des taux)</em>
+<br>
+<strong>5. Basis Trade :</strong>
+Base négative = spread oblig > spread CDS → achat oblig + achat protection CDS = carry sans risque défaut
+<em>Ex : spread oblig 100 bps − spread CDS 80 bps = 20 bps nets</em>`}
+
+]; // END CARDS
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+
+let state = {
+  filter: 'all',
+  mode: 'seq',
+  deck: [],
+  idx: 0,
+  flipped: false,
+  scores: {},    // cardId → 'ok'|'mid'|'ko'
+  startTime: Date.now(),
+  timerInterval: null,
+  activity: []   // list of recent ratings
+};
+
+// Chapter config
+const CH = {
+  s1: { label:'Ch.1 Souverain', color:'var(--c1)' },
+  s2: { label:'Ch.2 Corp IG',   color:'var(--c2)' },
+  s3: { label:'Ch.3 Financières', color:'var(--c3)' },
+  s4: { label:'Ch.4 High Yield',  color:'var(--c4)' },
+  s5: { label:'Ch.5 Dérivés',     color:'var(--c5)' },
+  sa: { label:'Annales',          color:'var(--ca)' },
+  sp: { label:'🔮 Projections',    color:'var(--cp)' }
+};
+
+const TYPE_LABEL = { comp:'💡 Compréhension', calc:'🔢 Calcul', schema:'📊 Schéma' };
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+
+function buildDeck() {
+  let cards = [...CARDS];
+  if (state.filter === 'all') {
+    // nothing
+  } else if (['s1','s2','s3','s4','s5','sa','sp'].includes(state.filter)) {
+    cards = cards.filter(c => c.ch === state.filter);
+  } else if (state.filter === 'calc') {
+    cards = cards.filter(c => c.type === 'calc');
+  } else if (state.filter === 'comp') {
+    cards = cards.filter(c => c.type === 'comp');
+  } else if (state.filter === 'schema') {
+    cards = cards.filter(c => c.type === 'schema');
+  } else if (state.filter === 'review') {
+    cards = cards.filter(c => state.scores[c.id] === 'ko');
+  }
+
+  if (state.mode === 'rand') {
+    cards = cards.sort(() => Math.random() - 0.5);
+  } else if (state.mode === 'review') {
+    cards = CARDS.filter(c => state.scores[c.id] === 'ko');
+    if (cards.length === 0) cards = [...CARDS].sort(() => Math.random() - 0.5);
+  }
+
+  state.deck = cards;
+  state.idx = 0;
+}
+
+function init() {
+  buildDeck();
+  updateCounts();
+  renderCard();
+  startTimer();
+  updateStats();
+  buildActivityGrid();
+}
+
+// ════════════════════════════════════════════════════
+// RENDER CARD
+// ════════════════════════════════════════════════════
+
+function renderCard() {
+  const card = state.deck[state.idx];
+  if (!card) return;
+
+  const ch = CH[card.ch];
+  state.flipped = false;
+  document.getElementById('mainCard').classList.remove('flipped');
+
+  // Front
+  document.getElementById('cardChapter').textContent = ch.label;
+  document.getElementById('cardChapter').style.color = ch.color;
+  document.getElementById('cardType').textContent = TYPE_LABEL[card.type] || '';
+  document.getElementById('cardNum').textContent = `${state.idx + 1}/${state.deck.length}`;
+  document.getElementById('cardQuestion').textContent = card.q;
+
+  // Apply chapter color to front face
+  document.getElementById('cardFront').style.setProperty('--chapter-color', ch.color);
+
+  // Back
+  document.getElementById('cardChapterB').textContent = ch.label;
+  document.getElementById('cardChapterB').style.color = ch.color;
+  document.getElementById('cardTypeB').textContent = TYPE_LABEL[card.type] || '';
+  document.getElementById('cardAnswer').innerHTML = card.a;
+  document.getElementById('cardBack').style.setProperty('--chapter-color', ch.color);
+
+  // Render LaTeX in card answer
+  renderKatex(document.getElementById('cardAnswer'));
+
+  // Controls
+  document.getElementById('ratingControls').style.display = 'none';
+  document.getElementById('flipControls').style.display = 'flex';
+
+  // Progress
+  const pct = state.deck.length > 0 ? ((state.idx + 1) / state.deck.length * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('counterText').textContent = `${state.idx + 1} / ${state.deck.length}`;
+}
+
+function flipCard() {
+  state.flipped = !state.flipped;
+  document.getElementById('mainCard').classList.toggle('flipped', state.flipped);
+  document.getElementById('ratingControls').style.display = state.flipped ? 'flex' : 'none';
+  document.getElementById('flipControls').style.display = state.flipped ? 'none' : 'flex';
+}
+
+// ════════════════════════════════════════════════════
+// NAVIGATION & RATING
+// ════════════════════════════════════════════════════
+
+function nextCard() {
+  if (state.idx < state.deck.length - 1) {
+    state.idx++;
+    renderCard();
+    updateStats();
+  } else {
+    showSummary();
+  }
+}
+
+function prevCard() {
+  if (state.idx > 0) {
+    state.idx--;
+    renderCard();
+    updateStats();
+  }
+}
+
+function rate(r) {
+  const card = state.deck[state.idx];
+  if (!card) return;
+  state.scores[card.id] = r;
+  state.activity.push(r);
+  if (state.activity.length > 50) state.activity.shift();
+
+  // update pills
+  const ok = Object.values(state.scores).filter(x=>x==='ok').length;
+  const mid = Object.values(state.scores).filter(x=>x==='mid').length;
+  const ko = Object.values(state.scores).filter(x=>x==='ko').length;
+  document.getElementById('scoreOk').textContent = ok;
+  document.getElementById('scoreMid').textContent = mid;
+  document.getElementById('scoreKo').textContent = ko;
+
+  updateCounts();
+  updateStats();
+  buildActivityGrid();
+  nextCard();
+}
+
+// ════════════════════════════════════════════════════
+// FILTERS & MODES
+// ════════════════════════════════════════════════════
+
+function setFilter(f) {
+  state.filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('f-' + f);
+  if (btn) btn.classList.add('active');
+  buildDeck();
+  renderCard();
+  updateStats();
+}
+
+function setMode(m) {
+  state.mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('m-' + m).classList.add('active');
+  buildDeck();
+  renderCard();
+}
+
+function updateCounts() {
+  const counts = { all:0, s1:0, s2:0, s3:0, s4:0, s5:0, sa:0, calc:0, comp:0, schema:0, review:0 };
+  CARDS.forEach(c => {
+    counts.all++;
+    counts[c.ch]++;
+    counts[c.type]++;
+    if (state.scores[c.id] === 'ko') counts.review++;
+  });
+  Object.keys(counts).forEach(k => {
+    const el = document.getElementById('fc-' + k);
+    if (el) el.textContent = counts[k];
+  });
+}
+
+// ════════════════════════════════════════════════════
+// STATS
+// ════════════════════════════════════════════════════
+
+function updateStats() {
+  const total = CARDS.length;
+  const seen = Object.keys(state.scores).length;
+  const ok = Object.values(state.scores).filter(x=>x==='ok').length;
+  const mid = Object.values(state.scores).filter(x=>x==='mid').length;
+  const ko = Object.values(state.scores).filter(x=>x==='ko').length;
+  const left = total - seen;
+
+  document.getElementById('statSeen').textContent = seen;
+  document.getElementById('statOk').textContent = ok;
+  document.getElementById('statMid').textContent = mid;
+  document.getElementById('statKo').textContent = ko;
+  document.getElementById('statLeft').textContent = left;
+
+  // Donut
+  const circ = 2 * Math.PI * 38; // ~238.76
+  const pOk = (ok/total)*circ;
+  const pMid = (mid/total)*circ;
+  const pKo = (ko/total)*circ;
+  let offset = 60; // 90deg = top
+
+  const dOk = document.getElementById('donutOk');
+  dOk.style.strokeDasharray = `${pOk} ${circ}`;
+  dOk.style.strokeDashoffset = offset;
+
+  offset -= pOk;
+  const dMid = document.getElementById('donutMid');
+  dMid.style.strokeDasharray = `${pMid} ${circ}`;
+  dMid.style.strokeDashoffset = offset;
+
+  offset -= pMid;
+  const dKo = document.getElementById('donutKo');
+  dKo.style.strokeDasharray = `${pKo} ${circ}`;
+  dKo.style.strokeDashoffset = offset;
+
+  const pct = total > 0 ? Math.round(seen/total*100) : 0;
+  document.getElementById('donutPct').textContent = pct + '%';
+
+  // Chapter bars
+  const chs = ['s1','s2','s3','s4','s5','sa'];
+  let barsHtml = '';
+  chs.forEach(ch => {
+    const chCards = CARDS.filter(c => c.ch === ch);
+    const chOk = chCards.filter(c => state.scores[c.id] === 'ok').length;
+    const pct = chCards.length > 0 ? (chOk / chCards.length * 100) : 0;
+    barsHtml += `
+      <div class="ch-row">
+        <div class="ch-label">
+          <span>${CH[ch].label}</span>
+          <span style="color:${CH[ch].color}">${chOk}/${chCards.length}</span>
+        </div>
+        <div class="ch-track">
+          <div class="ch-fill" style="width:${pct}%;background:${CH[ch].color}"></div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('chapterBars').innerHTML = barsHtml;
+}
+
+function buildActivityGrid() {
+  const grid = document.getElementById('activityGrid');
+  const all = CARDS.map(c => state.scores[c.id] || '');
+  let html = '';
+  all.slice(0, 50).forEach(s => {
+    html += `<div class="ag-cell ${s}"></div>`;
+  });
+  grid.innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════
+// TIMER
+// ════════════════════════════════════════════════════
+
+function startTimer() {
+  state.startTime = Date.now();
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+    const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const s = String(elapsed % 60).padStart(2, '0');
+    document.getElementById('timer').textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+// ════════════════════════════════════════════════════
+// SUMMARY
+// ════════════════════════════════════════════════════
+
+function showSummary() {
+  const ok = Object.values(state.scores).filter(x=>x==='ok').length;
+  const mid = Object.values(state.scores).filter(x=>x==='mid').length;
+  const ko = Object.values(state.scores).filter(x=>x==='ko').length;
+  document.getElementById('sumOk').textContent = ok;
+  document.getElementById('sumMid').textContent = mid;
+  document.getElementById('sumKo').textContent = ko;
+  document.getElementById('summaryTime').textContent = 'Temps : ' + document.getElementById('timer').textContent;
+  document.getElementById('summaryOverlay').classList.add('show');
+}
+
+function closeSummary() {
+  document.getElementById('summaryOverlay').classList.remove('show');
+}
+
+function restartSession() {
+  state.scores = {};
+  state.activity = [];
+  buildDeck();
+  renderCard();
+  updateStats();
+  updateCounts();
+  startTimer();
+  closeSummary();
+  document.getElementById('scoreOk').textContent = '0';
+  document.getElementById('scoreMid').textContent = '0';
+  document.getElementById('scoreKo').textContent = '0';
+}
+
+function restartReview() {
+  closeSummary();
+  setMode('review');
+}
+
+// ════════════════════════════════════════════════════
+// KEYBOARD
+// ════════════════════════════════════════════════════
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+  else if (e.code === 'ArrowRight') nextCard();
+  else if (e.code === 'ArrowLeft') prevCard();
+  else if (e.key === '1' && state.flipped) rate('ko');
+  else if (e.key === '2' && state.flipped) rate('mid');
+  else if (e.key === '3' && state.flipped) rate('ok');
+});
+
+// ════════════════════════════════════════════════════
+// START
+// ════════════════════════════════════════════════════
+
+// Helper KaTeX
+const KATEX_OPTS = {
+  delimiters: [
+    {left: '$$', right: '$$', display: true},
+    {left: '$',  right: '$',  display: false}
+  ],
+  throwOnError: false
+};
+function renderKatex(el) {
+  if (el && window.renderMathInElement) renderMathInElement(el, KATEX_OPTS);
+}
+
+// Init after KaTeX is available
+function startApp() {
+  if (window._appStarted) return;
+  window._appStarted = true;
+  init();
+}
+
+// KaTeX scripts are synchronous (no defer), so renderMathInElement is available immediately
+// But we still wait for DOM to be ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startApp);
+} else {
+  startApp();
+}
+
+// ── TABS ──
+function switchTab(t) {
+  const fcUI = document.querySelector('main');
+  const progressStrip = document.querySelector('.progress-strip');
+  const bottomBar = document.getElementById('bottomBar');
+  const partielsPage = document.getElementById('partiels-page');
+  if (t === 'fc') {
+    fcUI.style.display = '';
+    progressStrip.style.display = '';
+    bottomBar.style.display = '';
+    partielsPage.classList.remove('visible');
+    document.getElementById('tab-fc').classList.add('tab-active');
+    document.getElementById('tab-partiels').classList.remove('tab-active');
+  } else {
+    fcUI.style.display = 'none';
+    progressStrip.style.display = 'none';
+    bottomBar.style.display = 'none';
+    partielsPage.classList.add('visible');
+    document.getElementById('tab-fc').classList.remove('tab-active');
+    document.getElementById('tab-partiels').classList.add('tab-active');
+    renderKatex(partielsPage);
+  }
+}
+
+function filterYear(y) {
+  document.querySelectorAll('.year-btn').forEach(b => b.classList.remove('y-active'));
+  document.querySelector('[data-y="'+y+'"]').classList.add('y-active');
+  document.querySelectorAll('.partiel-section').forEach(s => {
+    s.style.display = (y === 'all' || s.dataset.y === y) ? '' : 'none';
+  });
+}
+
+function togglePQ(head) {
+  const body = head.nextElementSibling;
+  const arrow = head.querySelector('.pq-arrow');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+  if (!isOpen) renderKatex(body);
+}
+</script>
+</body>
+</html>
